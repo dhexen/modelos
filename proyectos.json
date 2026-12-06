@@ -1,0 +1,75 @@
+{
+  "_nota": "Solo están los proyectos que usan el vigía. Cada tarea es independiente: qué tipo de IA necesita (entrada/salida: text, image, audio…), cómo se prueba y contra qué se mide (validacion, ver validar.py), qué modelos no valen (excluir) y a cuántos probar. Lo que aprueba se publica en elegidos.json y el proyecto lo lee por su cuenta. Sin validacion, solo informe. Cómo añadir una tarea: README.md.",
+  "tareas": [
+    {
+      "id": "hellotalk-corrector",
+      "proyecto": "dhexen__hellotalk",
+      "descripcion": "Corrige frases del alumno (modo examen): necesita precisión y JSON estable. Los «lite» no valen.",
+      "entrada": [
+        "text"
+      ],
+      "salida": [
+        "text"
+      ],
+      "perfil": "precision",
+      "excluir": [
+        "lite"
+      ],
+      "delegado": "hellotalk ya tiene su propia vigilancia diaria (`npm run vigia`, GitHub Actions) que mide sobre sus 100 frases congeladas; duplicarla gastaría el cupo gratis que comparte con la web"
+    },
+    {
+      "id": "traduccion-lotes",
+      "proyecto": "dhexen__ani-web-arr",
+      "descripcion": "Traduce los subtítulos de ani-web por lotes de ~80 frases. Lo hace el buzón de hellotalk en Vercel (/api/traducir, src/lib/traductor.ts): contexto largo y velocidad (Vercel corta a los 55 s).",
+      "entrada": [
+        "text"
+      ],
+      "salida": [
+        "text"
+      ],
+      "perfil": "traduccion",
+      "excluir": [
+        "lite",
+        "gpt-oss-20b",
+        "gemini"
+      ],
+      "_excluir": "Lo que el buzón no puede usar: gpt-oss-20b es el titular del corrector de hellotalk, Gemini tiene cupo de 20 al día que necesita la web y los «lite» traducen mal.",
+      "candidatos": {
+        "fijos": [
+          "openai/gpt-oss-120b",
+          "nvidia/nemotron-3-ultra-550b-a55b:free"
+        ],
+        "max_evaluar": 6
+      },
+      "validacion": {
+        "tipo": "texto_referencia",
+        "casos": "validacion/traduccion-en-es.json",
+        "consigna": "Traduce al español cada línea de subtítulo, sin añadir ni omitir nada.",
+        "lote": 80,
+        "minimo_similitud": 0.65,
+        "minimo_exacto": 0.0,
+        "max_segundos_lote": 45,
+        "_casos": "En este repo. 200 frases de 5 charlas TED (corpus TED2020 de OPUS, traducción humana), en bloques de 40 seguidas. Se crea con crear_casos.py.",
+        "_lote": "80 frases por petición, como ani-web: 3 peticiones por modelo (OpenRouter da 50 al día para toda la cuenta). Vercel corta a los 55 s, de ahí el máximo de 45 s por lote."
+      },
+      "min_publicar": 3,
+      "_lee": "hellotalk/src/lib/traductor.ts lee elegidos.json (tarea traduccion-lotes) cada hora; si no puede, usa POR_DEFECTO. ANI_WEB_MODELOS en Vercel manda sobre todo."
+    },
+    {
+      "id": "kanji-srs-gemini",
+      "proyecto": "dhexen__kanji-srs",
+      "descripcion": "Usa Gemini (lib/gemini-fetch.ts) para contenido de vocabulario. Solo informe: no tiene prueba y el proyecto no lee la lista.",
+      "entrada": [
+        "text"
+      ],
+      "salida": [
+        "text"
+      ],
+      "perfil": "precision",
+      "excluir": [
+        "lite"
+      ]
+    }
+  ],
+  "_pendiente": "ani-web-arr/traducir.py (BANQUILLO) fija en el código el banquillo propio, que solo se usa con claves puestas en Ajustes; no lee la lista."
+}

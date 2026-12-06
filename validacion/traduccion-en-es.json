@@ -1,0 +1,802 @@
+[
+ {
+  "entrada": "Number two, Imperial Tobacco.",
+  "esperado": "El número dos, Imperial Tobacco."
+ },
+ {
+  "entrada": "Number four, Philip Morris.",
+  "esperado": "El número cuatro, Philip Morris."
+ },
+ {
+  "entrada": "And number five, the Swedish Match company.",
+  "esperado": "Y el número cinco, la compañía Swedish Match."
+ },
+ {
+  "entrada": "Four of the top five companies were tobacco companies, my investments, an oncologist.",
+  "esperado": "Cuatro de las cinco empresas principales eran tabacaleras, mis inversiones, de una oncóloga."
+ },
+ {
+  "entrada": "And then I realized it wasn't just me.",
+  "esperado": "Y luego entendí que no era solo yo."
+ },
+ {
+  "entrada": "It was all members of my super fund.",
+  "esperado": "Eran todos miembros de mi superfondo."
+ },
+ {
+  "entrada": "And then I realized it wasn't just my super fund, it was all of them.",
+  "esperado": "Y luego entendí que no era solo mi superfondo, eran todos ellos."
+ },
+ {
+  "entrada": "And then I realized it wasn't just Australia.",
+  "esperado": "Y luego entendí que no era solo Australia."
+ },
+ {
+  "entrada": "It was the entire global finance sector, completely tangled up with the tobacco industry.",
+  "esperado": "Era todo el sector financiero global, completamente involucrados en la industria del tabaco."
+ },
+ {
+  "entrada": "The industry that makes products that kill seven million people every year.",
+  "esperado": "La industria que fabrica productos que matan a siete millones de personas al año."
+ },
+ {
+  "entrada": "So I started discussing the issue with my superannuation fund, and I've been discussing it ever since.",
+  "esperado": "Y comencé a discutir el problema con mi fondo de jubilación, y he estado discutiendo desde entonces."
+ },
+ {
+  "entrada": "Finance leaders have many challenging issues to deal with, these days.",
+  "esperado": "Los líderes financieros tienen muchos problemas difíciles de enfrentar."
+ },
+ {
+  "entrada": "So I suggest they adopt a framework that clearly articulates why it is reasonable to take a strong position on tobacco.",
+  "esperado": "Entonces sugiero que adopten un marco que claramente articule por qué es razonable tomar una posición fuerte ante el tabaco."
+ },
+ {
+  "entrada": "I suggest finance leaders ask a suite of three questions of any company in which they might invest our money.",
+  "esperado": "Sugiero que los líderes financieros formulen un conjunto de tres preguntas de cualquier compañía en la que puedan invertir nuestro dinero."
+ },
+ {
+  "entrada": "Question one: Can the product made by the company be used safely?",
+  "esperado": "Pregunta uno: ¿El producto fabricado por la compañía se puede usar de forma segura?"
+ },
+ {
+  "entrada": "\"No\" is the answer for tobacco companies.",
+  "esperado": "\"No\" es la respuesta para las compañías tabacaleras."
+ },
+ {
+  "entrada": "Zero is the only safe number of cigarettes for a human being.",
+  "esperado": "Cero es la única cantidad segura de cigarrillos para un ser humano."
+ },
+ {
+  "entrada": "\"Yes\" is the answer for tobacco.",
+  "esperado": "\"Sí\" es la respuesta para el tabaco."
+ },
+ {
+  "entrada": "Indeed there is a UN tobacco treaty that has been ratified by 180 countries.",
+  "esperado": "De hecho, existe un tratado de la ONU sobre el tabaco que ha sido ratificado por 180 países."
+ },
+ {
+  "entrada": "The treaty was created because of the catastrophic global impact of tobacco.",
+  "esperado": "El tratado fue creado debido al catastrófico impacto global del tabaco."
+ },
+ {
+  "entrada": "The current forecast is that the world is on track for one billion tobacco-related deaths this century.",
+  "esperado": "El pronóstico actual es que el mundo está en camino de mil millones de muertes relacionadas con el tabaco en este siglo."
+ },
+ {
+  "entrada": "One billion deaths.",
+  "esperado": "Mil millones de muertes."
+ },
+ {
+  "entrada": "There's only seven billion of us.",
+  "esperado": "Solo hay siete mil millones de personas."
+ },
+ {
+  "entrada": "Question three relates to the concept of engagement.",
+  "esperado": "La tercera pregunta se relaciona con el concepto de compromiso."
+ },
+ {
+  "entrada": "Many financial organizations genuinely want to be good corporate citizens.",
+  "esperado": "Muchas organizaciones financieras desean ser buenos ciudadanos corporativos."
+ },
+ {
+  "entrada": "They want to use their shareholder power to sit down with companies, engage with them, and encourage them to do better things.",
+  "esperado": "Quieren usar su poder accionario para sentarse con las empresas, involucrarse en ellas, y alentarlas a hacer mejores cosas."
+ },
+ {
+  "entrada": "So the question is: Can engagement with the company be an effective lever for change?",
+  "esperado": "Entonces la pregunta es: ¿Puede el compromiso con la compañía ser una palanca efectiva para el cambio?"
+ },
+ {
+  "entrada": "\"No\" is the answer for tobacco companies.",
+  "esperado": "\"No\" es la respuesta para las compañías tabacaleras."
+ },
+ {
+  "entrada": "Engagement with the tobacco industry is futile.",
+  "esperado": "El compromiso con la industria tabacalera es inútil."
+ },
+ {
+  "entrada": "The only acceptable outcome would be if tobacco companies ceased their primary business.",
+  "esperado": "El único resultado aceptable sería si las compañías tabacaleras cesaran sus negocios principales."
+ },
+ {
+  "entrada": "In fact, engagement with the tobacco industry has never led to less human death.",
+  "esperado": "De hecho, el compromiso con la industria tabacalera nunca ha supuesto menos muertes humanas."
+ },
+ {
+  "entrada": "In addition to the UN tobacco treaty, there is, in fact, another global treaty that demands that we act on tobacco.",
+  "esperado": "Además del tratado de la ONU sobre el tabaco, de hecho, existe otro tratado global que exige que actuemos sobre el tabaco."
+ },
+ {
+  "entrada": "In 2015, the UN adopted the Sustainable Development Goals.",
+  "esperado": "En 2015 la ONU adoptó los Objetivos de Desarrollo Sostenible."
+ },
+ {
+  "entrada": "And indeed, ramping up tobacco control regulation is essential if we're going to achieve that goal.",
+  "esperado": "Y de hecho, aumentar la regulación del control del tabaco es esencial si deseamos lograr ese objetivo."
+ },
+ {
+  "entrada": "Personally, my favorite goal is number 17: partnerships for the goals.",
+  "esperado": "Personalmente, mi objetivo favorito es el número 17: asociaciones para los objetivos."
+ },
+ {
+  "entrada": "But that said, in the past year alone, seven million people have died, so clearly, that is not enough.",
+  "esperado": "Pero dicho esto, en el último año, siete millones de personas han muerto, tan claramente, eso no es suficiente."
+ },
+ {
+  "entrada": "We also have governments aligned on tobacco, 180 of them, busily trying to implement the provisions of the UN tobacco treaty.",
+  "esperado": "También tenemos gobiernos alineados con el tabaco, 180 de ellos, intentan activamente implementar la normativa del tratado de tabaco de la ONU."
+ },
+ {
+  "entrada": "But that, too, is not enough.",
+  "esperado": "Pero eso tampoco es suficiente."
+ },
+ {
+  "entrada": "So I call on finance leaders to implement a framework to deal with sensitive issues.",
+  "esperado": "Apelo a los líderes financieros a implementar un marco para tratar cuestiones delicadas."
+ },
+ {
+  "entrada": "And I call on them to uphold global conventions.",
+  "esperado": "Y les pido que mantengan las convenciones globales."
+ },
+ {
+  "entrada": "However, I progressively got worse.",
+  "esperado": "Sin embargo, progresivamente empeoró."
+ },
+ {
+  "entrada": "Eventually, I lost my ability to control my movements, make eye contact, and finally, my ability to speak.",
+  "esperado": "Con el tiempo, perdí la capacidad de controlar mis movimientos, hacer contacto visual, y, por último, mi capacidad de hablar."
+ },
+ {
+  "entrada": "While in hospital, I desperately wanted to go home.",
+  "esperado": "Mientras estaba en el hospital, quería ir a casa desesperadamente."
+ },
+ {
+  "entrada": "I said to my mother, \"When home?\"",
+  "esperado": "Le dije a mi madre: \"¿Cuándo casa?\""
+ },
+ {
+  "entrada": "Those were the last words I ever spoke with my own voice.",
+  "esperado": "Esas fueron las últimas palabras que dije con mi propia voz."
+ },
+ {
+  "entrada": "I would eventually fail every test for mental awareness.",
+  "esperado": "Con el tiempo fallé en todas las pruebas de conciencia mental."
+ },
+ {
+  "entrada": "My parents were told I was as good as not there.",
+  "esperado": "Les dijeron a mis padres que ya no estaba ahí."
+ },
+ {
+  "entrada": "A vegetable, having the intelligence of a three-month-old baby.",
+  "esperado": "Era un vegetal, con la inteligencia de un bebé de 3 meses."
+ },
+ {
+  "entrada": "They were told to take me home and try to keep me comfortable until I died.",
+  "esperado": "Les dijeron que me llevaran a casa y trataran de mantenerme cómodo hasta que muriera."
+ },
+ {
+  "entrada": "My parents, in fact my entire family's lives, became consumed by taking care of me the best they knew how.",
+  "esperado": "Mis padres, de hecho la vida de toda mi familia, se consumió por cuidar de mí lo mejor que pudieron."
+ },
+ {
+  "entrada": "One year turned to two, two turned to three.",
+  "esperado": "Un año se convirtió en dos, dos se volvieron tres."
+ },
+ {
+  "entrada": "It seemed like the person I once was began to disappear.",
+  "esperado": "Parecía que la persona que una vez fui empezaba a desaparecer."
+ },
+ {
+  "entrada": "The Lego blocks and electronic circuits I'd loved as a boy were put away.",
+  "esperado": "Quitaron mis Legos y mis circuitos electrónicos que había amado de niño."
+ },
+ {
+  "entrada": "I had become a ghost, a faded memory of a boy people once knew and loved.",
+  "esperado": "Me había convertido en un fantasma, un recuerdo de un muchacho al que la gente una vez conoció y amó."
+ },
+ {
+  "entrada": "Meanwhile, my mind began knitting itself back together.",
+  "esperado": "Mientras tanto, mi mente comenzó a ensamblarse a sí misma de nuevo."
+ },
+ {
+  "entrada": "Gradually, my awareness started to return.",
+  "esperado": "Poco a poco, mi conciencia empezó a regresar."
+ },
+ {
+  "entrada": "But no one realized that I had come back to life.",
+  "esperado": "Pero nadie se dio cuenta de que había vuelto a la vida."
+ },
+ {
+  "entrada": "I was aware of everything, just like any normal person.",
+  "esperado": "Estaba al tanto de todo, como cualquier persona normal."
+ },
+ {
+  "entrada": "I could see and understand everything, but I couldn't find a way to let anybody know.",
+  "esperado": "Podía ver y entender todo, pero no podía encontrar una manera de que alguien lo supiera."
+ },
+ {
+  "entrada": "My personality was entombed within a seemingly silent body, a vibrant mind hidden in plain sight within a chrysalis.",
+  "esperado": "Mi personalidad estaba sepultada dentro de un cuerpo aparentemente silencioso, una mente vibrante oculta dentro de una crisálida."
+ },
+ {
+  "entrada": "The stark reality hit me that I was going to spend the rest of my life locked inside myself, totally alone.",
+  "esperado": "La cruda realidad me golpeó al imaginar que iba a pasar el resto de mi vida encerrado en mí mismo, totalmente solo."
+ },
+ {
+  "entrada": "I was trapped with only my thoughts for company.",
+  "esperado": "Estaba atrapado con mis pensamientos como única compañía."
+ },
+ {
+  "entrada": "I would never talk to a friend.",
+  "esperado": "Nunca podría hablar con un amigo."
+ },
+ {
+  "entrada": "I had no dreams, no hope, nothing to look forward to.",
+  "esperado": "No tenía sueños, ni esperanza, ni nada que esperar."
+ },
+ {
+  "entrada": "Well, nothing pleasant.",
+  "esperado": "Bueno, nada agradable."
+ },
+ {
+  "entrada": "I lived in fear, and, to put it bluntly, was waiting for death to finally release me, expecting to die all alone in a care home.",
+  "esperado": "Vivía con miedo, y, para decirlo sin rodeos, esperaba la muerte para finalmente liberarme, esperaba morir solo un hogar de cuidado."
+ },
+ {
+  "entrada": "For me, the worst was the feeling of utter powerlessness.",
+  "esperado": "Para mí, lo peor era la sensación de total impotencia."
+ },
+ {
+  "entrada": "I simply existed.",
+  "esperado": "Simplemente existía."
+ },
+ {
+  "entrada": "It's a very dark place to find yourself because in a sense, you have vanished.",
+  "esperado": "Es un lugar muy oscuro para encontrarse porque en cierto sentido, uno ha desaparecido."
+ },
+ {
+  "entrada": "Other people controlled every aspect of my life.",
+  "esperado": "Otras personas controlaban todos los aspectos de mi vida."
+ },
+ {
+  "entrada": "I often spent my days positioned in front of the TV watching Barney reruns.",
+  "esperado": "A menudo me pasaba los días frente al televisor viendo repeticiones de Barney."
+ },
+ {
+  "entrada": "I think because Barney is so happy and jolly, and I absolutely wasn't, it made it so much worse.",
+  "esperado": "Creo que como Barney es muy feliz y alegre, y yo definitivamente no, eso lo hizo mucho peor."
+ },
+ {
+  "entrada": "I was completely powerless to change anything in my life or people's perceptions of me.",
+  "esperado": "Era completamente impotente para cambiar nada en mi vida o la percepción de la gente de mí."
+ },
+ {
+  "entrada": "I was a silent, invisible observer of how people behaved when they thought no one was watching.",
+  "esperado": "Era un observador silencioso e invisible de cómo se comportaban las personas cuando pensaban que nadie estaba mirando."
+ },
+ {
+  "entrada": "Unfortunately, I wasn't only an observer.",
+  "esperado": "Por desgracia, no era solo un observador."
+ },
+ {
+  "entrada": "For more than 10 years, people who were charged with my care abused me physically, verbally and sexually.",
+  "esperado": "Durante más de 10 años, las personas que me cuidaban abusaron de mí física, verbal y sexualmente."
+ },
+ {
+  "entrada": "Despite what they thought, I did feel.",
+  "esperado": "A pesar de lo que pensaban, yo sentía."
+ },
+ {
+  "entrada": "The first time it happened, I was shocked and filled with disbelief.",
+  "esperado": "La primera vez que sucedió, me quedé muy sorprendido y lleno de incredulidad."
+ },
+ {
+  "entrada": "How could they do this to me?",
+  "esperado": "¿Cómo pudieron hacerme esto?"
+ },
+ {
+  "entrada": "I was confused.",
+  "esperado": "Estaba confundido."
+ },
+ {
+  "entrada": "By bringing holograms into our world, I'm not just talking about a new device or a better computer.",
+  "esperado": "Por traer los hologramas a nuestro mundo, no estoy hablando solo de un nuevo dispositivo o un mejor equipo."
+ },
+ {
+  "entrada": "I'm talking about freeing ourselves from the 2D confines of traditional computing.",
+  "esperado": "Estoy hablando de liberarnos de los confines 2D de la informática tradicional."
+ },
+ {
+  "entrada": "Put it this way: temporally adjusted, we're like cave people in computer terms.",
+  "esperado": "Pongámoslo de esta manera: ajustado temporalmente, somos como cavernícolas en términos informáticos."
+ },
+ {
+  "entrada": "We've barely discovered charcoal and started drawing the first stick figures in our cave.",
+  "esperado": "Apenas hemos descubierto el carbón de leña y comenzamos a dibujar las primeras figuras con palos en nuestra cueva."
+ },
+ {
+  "entrada": "Now, this is the perspective I apply to my work every single day.",
+  "esperado": "Ahora bien, esta es la perspectiva que aplico a mi trabajo todos los días."
+ },
+ {
+  "entrada": "And now for the next few minutes, I invite all of you to apply the same perspective to the journey ahead of us.",
+  "esperado": "Y ahora por los próximos minutos, los invito a todos a aplicar el mismo punto de vista para el viaje que tenemos por delante."
+ },
+ {
+  "entrada": "Now, as I put this HoloLens on, let me explain the setup a little bit.",
+  "esperado": "Como ya he prendido este HoloLens, permítanme explicar un poco la configuración."
+ },
+ {
+  "entrada": "Momentarily, I am going to be seeing holograms right on this stage, just as clearly as I can see all of you.",
+  "esperado": "Momentáneamente, voy a estar viendo hologramas justo en este escenario, tan claramente como puedo verlos a todos Uds."
+ },
+ {
+  "entrada": "And what better place to begin our journey, than in the computer cave of 2D.",
+  "esperado": "Y qué mejor lugar para empezarlo, que en la cueva de la computadora en 2D."
+ },
+ {
+  "entrada": "Let's explore the world all around us with this new lens, and understand the computer world from a brand new perspective.",
+  "esperado": "Vamos a explorar el mundo a nuestro alrededor con estas nuevas lentes, y entender el mundo de la informática desde una perspectiva nueva."
+ },
+ {
+  "entrada": "The computer universe is both marvelous and primitive.",
+  "esperado": "El universo de la computadora es a la vez maravilloso y primitivo."
+ },
+ {
+  "entrada": "It's a universe based on causality.",
+  "esperado": "Es un universo basado en la causalidad."
+ },
+ {
+  "entrada": "As developers, we dream the different causes and then we program the different effects.",
+  "esperado": "Como desarrolladores, soñamos con las diferentes causas y luego programamos los diferentes efectos."
+ },
+ {
+  "entrada": "Double click on an icon, that's a cause.",
+  "esperado": "Hago doble clic en un icono, que es una causa."
+ },
+ {
+  "entrada": "Open an application, that's an effect.",
+  "esperado": "Abro una aplicación, que es un efecto."
+ },
+ {
+  "entrada": "Now when we compare this to our physical universe, it is overly constraining, because our universe is not digital.",
+  "esperado": "Ahora bien, cuando lo comparamos con nuestro universo físico, es excesivamente limitado, porque nuestro universo no es digital."
+ },
+ {
+  "entrada": "Our universe is analog.",
+  "esperado": "Nuestro universo es analógico."
+ },
+ {
+  "entrada": "Our universe doesn't think in terms of zero or one, true or false, or black or white.",
+  "esperado": "Nuestro universo no piensa en términos de ceros y unos, verdadero o falso, o negro o blanco."
+ },
+ {
+  "entrada": "You can see how these two worlds collide.",
+  "esperado": "Se puede ver cómo chocan estos dos mundos."
+ },
+ {
+  "entrada": "We see screens from the moment we wake up, to the moment we fall asleep.",
+  "esperado": "Vemos pantallas desde que nos despertamos, hasta que nos quedamos dormidos."
+ },
+ {
+  "entrada": "I think it's because computers give us superpowers.",
+  "esperado": "Creo que es porque las computadoras nos dan superpoderes."
+ },
+ {
+  "entrada": "Within the digital universe, we have the power to displace space and the power to displace time.",
+  "esperado": "Dentro del universo digital, tenemos el poder de desplazar el espacio y el poder de desplazar el tiempo."
+ },
+ {
+  "entrada": "It doesn't matter if you're using technology for entertainment, productivity or communication.",
+  "esperado": "No importa si uno utiliza la tecnología para entretenimiento, productividad o comunicación."
+ },
+ {
+  "entrada": "Think of it this way: let's all go home tonight and watch our favorite show on television.",
+  "esperado": "Piénsenlo así: Vamos todos a casa esta noche y vemos nuestro programa favorito en la televisión."
+ },
+ {
+  "entrada": "As soon as I'm done with this TED Talk, I'm going to immediately call my lovely family in Seattle.",
+  "esperado": "Tan pronto como termine esta charla TED, voy a llamar inmediatamente a mi hermosa familia en Seattle."
+ },
+ {
+  "entrada": "That's displacement of space.",
+  "esperado": "Ese es el desplazamiento del espacio."
+ },
+ {
+  "entrada": "Now, these are such great superpowers that we put up with the two-dimensional limitations of our current digital world.",
+  "esperado": "Estos son superpoderes tan grandes que toleramos las limitaciones bidimensionales de nuestro mundo digital actual."
+ },
+ {
+  "entrada": "But what if we didn't have to?",
+  "esperado": "Pero ¿y si no tuviéramos que hacerlo?"
+ },
+ {
+  "entrada": "What if we could have these same digital powers in our world?",
+  "esperado": "¿Y si pudiéramos tener estos mismos poderes digitales en nuestro mundo?"
+ },
+ {
+  "entrada": "You can already see glimmers of this, but I believe our children's children will grow up in a world devoid of 2D technology.",
+  "esperado": "Ya se pueden ver destellos de esto, pero creo que los hijos de nuestros hijos crecerán en un mundo desprovisto de la tecnología 2D."
+ },
+ {
+  "entrada": "So how do we get there?",
+  "esperado": "¿Cómo podemos llegar allí?"
+ },
+ {
+  "entrada": "For me, the answer required looking at the problem from a different perspective.",
+  "esperado": "Para mí, la respuesta requiere mirar el problema desde una perspectiva diferente."
+ },
+ {
+  "entrada": "It required sensing the world from the perspective of a machine.",
+  "esperado": "Se necesita sentir el mundo desde la perspectiva de una máquina."
+ },
+ {
+  "entrada": "If you're a machine trying to sense our world, how would you actually break the problem down?",
+  "esperado": "Si uno es una máquina tratando de percibir nuestro mundo, ¿cómo dividiría en realidad el problema?"
+ },
+ {
+  "entrada": "You'd probably try to classify things as a human, an environment or an object.",
+  "esperado": "Probablemente trataría de clasificar las cosas como un humano, un ambiente o un objeto."
+ },
+ {
+  "entrada": "But how would that machine then interact with reality?",
+  "esperado": "Pero ¿cómo interactuaría esa máquina con la realidad?"
+ },
+ {
+  "entrada": "And I can think of three ways.",
+  "esperado": "Puedo pensar en tres maneras."
+ },
+ {
+  "entrada": "First, as a machine, I would observe or I would input reality.",
+  "esperado": "En primer lugar, como una máquina, Yo observaría o asimilaría la realidad."
+ },
+ {
+  "entrada": "Speech recognition and biometric authentication are great examples of a machine interacting with humans from an input perspective.",
+  "esperado": "El reconocimiento de voz y la autenticación biométrica son grandes ejemplos de una máquina que interactúa con los humanos desde una perspectiva de entrada."
+ },
+ {
+  "entrada": "Secondly, as a machine, I could place digital information, or output information, into reality.",
+  "esperado": "En segundo lugar, como una máquina, podría poner la información digital, o la información de salida, en la realidad."
+ },
+ {
+  "entrada": "We've granted legal personhood to corporations.",
+  "esperado": "Hemos otorgado personalidad jurídica a corporaciones."
+ },
+ {
+  "entrada": "And so if you can grant that to a corporation, why not the Great Lakes?",
+  "esperado": "Y si pueden otorgar eso a una corporación, ¿por qué no a los Grandes Lagos?"
+ },
+ {
+  "entrada": "Why not the Mississippi River?",
+  "esperado": "¿Por qué no al río Misisipi?"
+ },
+ {
+  "entrada": "Why not the many waterways across our planet that we all depend on to survive?",
+  "esperado": "¿Por qué no a los muchos canales de agua alrededor del planeta de los que depende nuestra supervivencia?"
+ },
+ {
+  "entrada": "We need to fundamentally transform the way in which we value water.",
+  "esperado": "Necesitamos transformar en esencia la forma en la que valoramos el agua."
+ },
+ {
+  "entrada": "And this is not something new for us as Indigenous peoples.",
+  "esperado": "Y esto no es algo nuevo para nosotros, el poblado indígena."
+ },
+ {
+  "entrada": "And even for the Western world, environmental legal theorists have argued for the rights of nature since the 1970s.",
+  "esperado": "E incluso en el mundo occidental, teóricos jurídicos ambientales han luchado por los derechos de la naturaleza desde los años 70."
+ },
+ {
+  "entrada": "But we need to do better.",
+  "esperado": "Pero necesitamos hacerlo mejor."
+ },
+ {
+  "entrada": "We need to change.",
+  "esperado": "Necesitamos cambiar."
+ },
+ {
+  "entrada": "And we need to grant legal personhood to water, because it affords the following rights and protections.",
+  "esperado": "Y necesitamos otorgarle personalidad jurídica al agua porque permite los siguientes derechos y protecciones."
+ },
+ {
+  "entrada": "Moreover, it reverses the accepted hierarchy of humanity's domination over nature.",
+  "esperado": "Además, revierte la jerarquía aceptada del dominio humano sobre la naturaleza."
+ },
+ {
+  "entrada": "As human beings on this planet, we are not superior to other beings on this planet.",
+  "esperado": "Como humanos en este planeta, no somos superiores a otros seres del planeta."
+ },
+ {
+  "entrada": "We are not superior to the water itself.",
+  "esperado": "No somos superiores a la propia agua."
+ },
+ {
+  "entrada": "We have to learn how to be good stewards again.",
+  "esperado": "Tenemos que aprender a ser buenos mayordomos de nuevo."
+ },
+ {
+  "entrada": "We often imagine that the world is filled with infinite water.",
+  "esperado": "A menudo imaginamos que el mundo está lleno de agua infinita."
+ },
+ {
+  "entrada": "In fact, it's not.",
+  "esperado": "De hecho, no lo está."
+ },
+ {
+  "entrada": "This planet, Ohke, Mother Earth, has very finite freshwater resources.",
+  "esperado": "Este planeta, Ohke, la Madre Tierra, tiene unos recursos de agua dulce muy finitos."
+ },
+ {
+  "entrada": "Currently, nearly two billion people live in countries experiencing high water stress.",
+  "esperado": "Actualmente, cerca de 2000 millones de personas viven en países que experimentan altas crisis de agua."
+ },
+ {
+  "entrada": "It is also estimated that by 2030, up to 700 million people could be displaced, worldwide, due to water scarcity.",
+  "esperado": "También se ha estimado que para el 2030, hasta 700 millones de personas podrían ser desplazadas a lo largo del mundo debido a la escasez de agua."
+ },
+ {
+  "entrada": "We have to address this crisis.",
+  "esperado": "Tenemos que abordar esta crisis."
+ },
+ {
+  "entrada": "And so it's time for us to change.",
+  "esperado": "Y por ello es hora de que cambiemos."
+ },
+ {
+  "entrada": "We have to transform the way in which we value water.",
+  "esperado": "Tenemos que transformar la forma en la que valoramos el agua."
+ },
+ {
+  "entrada": "And we can do that.",
+  "esperado": "Y podemos hacerlo."
+ },
+ {
+  "entrada": "We can learn to be good stewards again.",
+  "esperado": "Podemos aprender a ser buenos mayordomos de nuevo."
+ },
+ {
+  "entrada": "We can create laws through which we grant legal personhood to water.",
+  "esperado": "Podemos crear leyes a través de las que se otorgue personalidad jurídica al agua."
+ },
+ {
+  "entrada": "We can start to honor the original treaties between Indigenous peoples and non-Indigenous peoples for water protection.",
+  "esperado": "Podemos empezar a honrar los tratados originales entre poblados indígenas y no indígenas para proteger el agua."
+ },
+ {
+  "entrada": "We can appoint guardians for the water that ensure the water's rights are always protected.",
+  "esperado": "Podemos designar guardianes para el agua que aseguren que los derechos del agua estén siempre protegidos."
+ },
+ {
+  "entrada": "And moreover, we can work to dismantle exclusive property ownership over water.",
+  "esperado": "Y, además, podemos trabajar en desmantelar la propiedad exclusiva sobre el agua."
+ },
+ {
+  "entrada": "And there are amazing successful examples of this around the world.",
+  "esperado": "Y hay buenos ejemplos sorprendentes de esto alrededor del mundo."
+ },
+ {
+  "entrada": "The Whanganui River in Aotearoa, in New Zealand, and the Ganges River in India were both granted legal personhood in 2017.",
+  "esperado": "El río Whanganui en Aotearoa, en Nueva Zelanda, y el río Ganges en India fueron otorgados personalidad jurídica en 2017."
+ },
+ {
+  "entrada": "And even this year, the residents of the city of Toledo recognized the legal personality of Lake Erie.",
+  "esperado": "E incluso este año, los residentes de la ciudad de Toledo reconocieron la personalidad jurídica del lago Erie."
+ },
+ {
+  "entrada": "And right here in California, the Yurok Tribe granted legal personhood to the Klamath River.",
+  "esperado": "Y aquí mismo en California, la tribu Yurok otorgó personalidad jurídica al río Klamath."
+ },
+ {
+  "entrada": "You see, I imagine a world where we value water as a living relation, where we work to restore our connection to water.",
+  "esperado": "Verán, imagino un mundo donde valoremos el agua como a un pariente vivo, donde trabajemos por restaurar nuestra conexión con el agua."
+ },
+ {
+  "entrada": "As women, we are water carriers.",
+  "esperado": "Como mujeres, somos transportadoras de agua."
+ },
+ {
+  "entrada": "We nurture water in our wombs for nine months.",
+  "esperado": "Nutrimos al agua en nuestros vientres durante nueve meses."
+ },
+ {
+  "entrada": "It's the first medicine that each of us as human beings is exposed to.",
+  "esperado": "Es la primera medicina a la que cada uno de nosotros, seres humanos, somos expuestos."
+ },
+ {
+  "entrada": "Because I imagine a world in which water is healthy and ecosystems are thriving.",
+  "esperado": "Porque imagino un mundo donde el agua esté sana y los ecosistemas prosperen."
+ },
+ {
+  "entrada": "I imagine a world where each of us takes up our right of responsibility as water citizens and protects water.",
+  "esperado": "Imagino un mundo donde cada uno de nosotros tome nuestro derecho de responsabilizarnos como ciudadanos del agua y protejamos el agua."
+ },
+ {
+  "entrada": "So, in the words of Nokomis, what are you going to do about it?",
+  "esperado": "Así que, en palabras de Nokomis: ¿qué van a hacer al respecto?"
+ },
+ {
+  "entrada": "Well, you can call your local politician.",
+  "esperado": "Bueno, pueden llamar a un político local."
+ },
+ {
+  "entrada": "Now, the circuit, you could also think of as the fabric of the brain.",
+  "esperado": "Ahora bien, el circuito lo puedes pensar como el tejido del cerebro."
+ },
+ {
+  "entrada": "And when you think of the fabric of the brain, the structure, how is it built? What is the pattern of the carpet?",
+  "esperado": "Y cuando piensas en el tejido del cerebro, la estructura, ¿cómo está construido? ¿Cuál es el patrón de la alfombra?"
+ },
+ {
+  "entrada": "The reason is because the most important design secret of the brain is diversity.",
+  "esperado": "La razón es porque el secreto más importante del diseño del cerebro es la diversidad."
+ },
+ {
+  "entrada": "Every neuron is different.",
+  "esperado": "Cada neuronal es diferente."
+ },
+ {
+  "entrada": "It's the same in the forest. Every pine tree is different.",
+  "esperado": "Es lo mismo que en el bosque. Cada pino es diferente."
+ },
+ {
+  "entrada": "You may have many different types of trees, but every pine tree is different. And in the brain it's the same.",
+  "esperado": "Puedes tener muchos tipos diferentes de árboles, pero cada pino es diferente. Y en el cerebro es igual."
+ },
+ {
+  "entrada": "So there is no neuron in my brain that is the same as another, and there is no neuron in my brain that is the same as in yours.",
+  "esperado": "Así que no hay una neurona en mi cerebro que sea igual a otra, y no hay una neurona en mi cerebro que sea igual en el tuyo."
+ },
+ {
+  "entrada": "And your neurons are not going to be oriented and positioned in exactly the same way.",
+  "esperado": "Y tus neuronas no van a estar orientadas y colocadas, exactamente, de la misma manera."
+ },
+ {
+  "entrada": "And you may have more or less neurons.",
+  "esperado": "Y puedes tener más o menos neuronas."
+ },
+ {
+  "entrada": "So it's very unlikely that you got the same fabric, the same circuitry.",
+  "esperado": "Así que es muy poco probable que tengas el mismo tejido, los mismos circuitos."
+ },
+ {
+  "entrada": "So, how could we possibly create a reality that we can even understand each other?",
+  "esperado": "Entonces, ¿cómo podríamos crear una realidad que incluso podemos entender entre nosotros?"
+ },
+ {
+  "entrada": "Well, we don't have to speculate.",
+  "esperado": "Bien, no tenemos que especular."
+ },
+ {
+  "entrada": "We can look at all 10 million synapses now.",
+  "esperado": "Podemos mirar todas las 10 millones de sinapsis actualmente."
+ },
+ {
+  "entrada": "We can look at the fabric. And we can change neurons.",
+  "esperado": "Podemos mirar el tejido. Y podemos cambiar las neuronas."
+ },
+ {
+  "entrada": "We can use different neurons with different variations.",
+  "esperado": "Podemos usar diferentes neuronas con diferentes variaciones."
+ },
+ {
+  "entrada": "We can position them in different places, orient them in different places.",
+  "esperado": "Y podemos colocarlas en diferentes lugares, orientarlas en diferentes lugares."
+ },
+ {
+  "entrada": "We can use less or more of them.",
+  "esperado": "Y podemos usar más o menos neuronas."
+ },
+ {
+  "entrada": "And when we do that what we discovered is that the circuitry does change.",
+  "esperado": "Y cuando hacemos eso lo que descubrimos es que el circuito cambia."
+ },
+ {
+  "entrada": "And we think this is species-specific, which means that that could explain why we can't communicate across species.",
+  "esperado": "Y creemos que eso es específico de cada especie, lo que podría explicar el por qué no podemos comunicarnos entre especies."
+ },
+ {
+  "entrada": "We make it come alive with equations, a lot of mathematics.",
+  "esperado": "Hacemos que cobre vida con ecuaciones, muchas matemáticas."
+ },
+ {
+  "entrada": "And, in fact, the equations that make neurons into electrical generators were discovered by two Cambridge Nobel Laureates.",
+  "esperado": "Y, de hecho, las ecuaciones que convierten las neuronas en generadores eléctricos fueron descubiertas por dos Premios Nobel de Cambridge."
+ },
+ {
+  "entrada": "So, we have the mathematics to make neurons come alive.",
+  "esperado": "Así que tenemos las matemáticas que hacen que las neuronas cobren vida."
+ },
+ {
+  "entrada": "And when they get to the synapse, what they do is they effectively, literally, shock the synapse.",
+  "esperado": "Y cuando llegan a la sinapsis, lo que hacen es que efectiva y literalmente, conmocionan la sinapsis."
+ },
+ {
+  "entrada": "It's like electrical shock that releases the chemicals from these synapses.",
+  "esperado": "Es como una descarga eléctrica que libera los elementos químicos de esta sinapsis."
+ },
+ {
+  "entrada": "And we've got the mathematics to describe this process.",
+  "esperado": "Y tenemos las matemáticas que describen este proceso."
+ },
+ {
+  "entrada": "So we can describe the communication between the neurons.",
+  "esperado": "Así que podemos describir la comunicación entre neuronas."
+ },
+ {
+  "entrada": "There literally are only a handful of equations that you need to simulate the activity of the neocortex.",
+  "esperado": "Hay literalmente sólo un puñado de ecuaciones que se necesitan para simular la actividad del neocórtex."
+ },
+ {
+  "entrada": "But what you do need is a very big computer.",
+  "esperado": "Pero lo que sí necesitas es una computadora muy grande."
+ },
+ {
+  "entrada": "And in fact you need one laptop to do all the calculations just for one neuron.",
+  "esperado": "Y de hecho necesitas una laptop para hacer todos los cálculos para una única neurona."
+ },
+ {
+  "entrada": "So now we have this Blue Gene supercomputer.",
+  "esperado": "Así que ahora tenemos el supercomputador Blue Gene."
+ },
+ {
+  "entrada": "We can load up all the neurons, each one on to its processor, and fire it up, and see what happens.",
+  "esperado": "Podemos cargar todas las neuronas, cada una en su procesador y arrancarlo, y ver qué pasa."
+ },
+ {
+  "entrada": "Take the magic carpet for a ride.",
+  "esperado": "Tomen la alfombra mágica para dar una vuelta."
+ },
+ {
+  "entrada": "Here we activate it. And this gives the first glimpse of what is happening in your brain when there is a stimulation.",
+  "esperado": "Aquí lo activamos. Y eso da el primer vistazo fugaz de lo que está pasando en tu cerebro cuando hay una estimulación."
+ },
+ {
+  "entrada": "It's the first view.",
+  "esperado": "Es la primera impresión."
+ },
+ {
+  "entrada": "Now, when you look at that the first time, you think, \"My god. How is reality coming out of that?\"",
+  "esperado": "Ahora bien, cuando lo miras por primera vez, piensas, \"Dios mío. ¿Cómo sale la realidad de eso?\""
+ },
+ {
+  "entrada": "But, in fact, you can start, even though we haven't trained this neocortical column to create a specific reality.",
+  "esperado": "Pero, de hecho, puedes empezar, aunque no hayas entrenado esta columna neocortical para crear una realidad específica."
+ },
+ {
+  "entrada": "But we can ask, \"Where is the rose?\"",
+  "esperado": "podemos preguntar, \"¿Dónde está la rosa?\""
+ },
+ {
+  "entrada": "We can ask, \"Where is it inside, if we stimulate it with a picture?\"",
+  "esperado": "Podemos preguntar, \"¿Dónde está ahí dentro, si lo estimulamos con una imagen?\""
+ },
+ {
+  "entrada": "Where is it inside the neocortex?",
+  "esperado": "¿Dónde está dentro del neocórtex?"
+ },
+ {
+  "entrada": "Ultimately it's got to be there if we stimulated it with it.",
+  "esperado": "Definitivamente tiene que estar ahí si lo estimulamos con ella."
+ }
+]

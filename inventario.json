@@ -1,0 +1,1423 @@
+{
+  "dhexen__ani-web-arr": {
+    "server.py": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openrouter"
+      ],
+      "modelos": [
+        "gemini",
+        "gpt-oss-120b",
+        "llama",
+        "llamar"
+      ]
+    },
+    "traducir.py": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openai",
+        "openrouter"
+      ],
+      "modelos": [
+        "Gemini",
+        "Nemotron",
+        "gemini",
+        "gemini-2.5-flash",
+        "gpt-oss",
+        "gpt-oss-120b",
+        "gpt-oss-20b",
+        "llamada",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ]
+    },
+    ".board/tasks.yaml": {
+      "proveedores": [
+        "gemini",
+        "openrouter"
+      ],
+      "modelos": [
+        "CLAUDE.md",
+        "Gemini",
+        "claude/",
+        "gemini.md",
+        "gpt-oss-120b",
+        "llama",
+        "nvidia/nemotron"
+      ]
+    },
+    "static/app.js": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openrouter"
+      ],
+      "modelos": [
+        "Gemini",
+        "gemini"
+      ]
+    }
+  },
+  "dhexen__grimorio-del-master": {
+    ".env.escritura": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openrouter"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY"
+      ]
+    },
+    "src/db-schema.js": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "gemini_api_key"
+      ]
+    },
+    ".board/tasks.yaml": {
+      "proveedores": [
+        "gemini",
+        "groq"
+      ],
+      "modelos": [
+        "Gemini",
+        "Llamada",
+        "gpt-oss-20b",
+        "llamadas",
+        "qwen3.8-27b"
+      ]
+    },
+    "scripts/test-tacticas-servidor.mjs": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openai",
+        "openrouter"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "gemini",
+        "lib/gemini.js",
+        "openai/gpt-oss-120b"
+      ]
+    },
+    "scripts/test-tacticas.mjs": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openai",
+        "openrouter"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "deepseek/deepseek-chat-v3.1:free",
+        "gemini",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-preview-tts",
+        "gemini-2.5-pro",
+        "gemini-3.5-flash",
+        "gemini-nano-banana-2.1",
+        "gemini-omni-1.2-flash",
+        "llama-3.1-8b-instant",
+        "llama-3.3-70b-versatile"
+      ]
+    },
+    "scripts/test-tacticas-edge.mjs": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openai",
+        "openrouter"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "gemini-2.5-flash",
+        "gpt-oss-120b",
+        "openai/gpt-oss-120b"
+      ]
+    },
+    "scripts/vigia-tacticas.mjs": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openai",
+        "openrouter"
+      ],
+      "modelos": [
+        "Gemini",
+        "gemini",
+        "gemini/.test",
+        "gpt-oss-20b",
+        "llama",
+        "llama-3.3-70b",
+        "llamarModelo",
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b"
+      ]
+    },
+    "scripts/lib/banquillo.mjs": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "gemini-nano-banana",
+        "nemotron-"
+      ]
+    },
+    ".github/workflows/vigia-tacticas.yml": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openrouter"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini"
+      ]
+    },
+    "src/routes/locations.js": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "gemini.js",
+        "gemini_api_key"
+      ]
+    },
+    "src/routes/monsters.js": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "src/lib/tacticas.js": {
+      "proveedores": [
+        "groq"
+      ],
+      "modelos": [
+        "llama"
+      ]
+    },
+    "src/lib/ia.js": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openai",
+        "openrouter"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "Llamador",
+        "gemini",
+        "gemini-2.5-flash",
+        "gemini.base",
+        "gemini/gemma",
+        "gemini_api_key",
+        "gemma",
+        "gpt-oss",
+        "gpt-oss-120b",
+        "lib/gemini-fallo.ts"
+      ]
+    }
+  },
+  "dhexen__hellotalk": {
+    ".env.example": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openai",
+        "openrouter"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "Gemini",
+        "gemini-2.5-flash",
+        "gemini-3.5-flash-lite",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "openai/gpt-oss-120b"
+      ]
+    },
+    "tests/corrector-openrouter.test.ts": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openai",
+        "openrouter"
+      ],
+      "modelos": [
+        "GEMINI_MODEL",
+        "nemotron-3-super:free",
+        "nvidia/nemotron-3-super-120b-a12b:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "openai/gpt-oss-120b"
+      ]
+    },
+    "tests/preguntar.test.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "Llamada",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-3.5-flash",
+        "lib/gemini-usuario",
+        "llamada",
+        "llamando"
+      ]
+    },
+    "tests/traductor.test.ts": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openai",
+        "openrouter"
+      ],
+      "modelos": [
+        "Gemini",
+        "gemini",
+        "gemini-2.5-flash",
+        "gpt-oss-20b",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ]
+    },
+    "tests/explainer-guia.test.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "tests/gemini-fallo.test.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_MODEL/",
+        "Gemini",
+        "gemini-2.5-flash-lite",
+        "lib/gemini-fallo",
+        "llama"
+      ]
+    },
+    "tests/formas-gemini.test.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "Gemini/",
+        "gemini",
+        "gemini.ts",
+        "lib/gemini-usuario",
+        "llama",
+        "llamada"
+      ]
+    },
+    "tests/formas.test.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "tests/nueva-gramatica.test.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "lib/gemini-usuario"
+      ]
+    },
+    "tests/corrector.test.ts": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openai"
+      ],
+      "modelos": [
+        "GEMINI_MODEL",
+        "Gemini",
+        "gpt-oss",
+        "lib/gemini-fallo",
+        "llamada",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ]
+    },
+    "tests/catalogo-explicacion.test.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    ".board/tasks.yaml": {
+      "proveedores": [
+        "gemini",
+        "groq"
+      ],
+      "modelos": [
+        "CLAUDE.md",
+        "Claude",
+        "Gemini",
+        "Nemotron",
+        "claude/commands/repasar-ja.md",
+        "gpt-oss",
+        "gpt-oss-120b"
+      ]
+    },
+    "scripts/catalogo.mjs": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "Gemini",
+        "gemini-2.5-flash",
+        "llamadas"
+      ]
+    },
+    "scripts/muestra.mjs": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openai",
+        "openrouter"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "gemini",
+        "gemini-2.5-flash",
+        "llamador",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "qwen-3-235b-a22b-instruct-2507",
+        "qwen/qwen3-235b-a22b:free"
+      ]
+    },
+    "scripts/familias.mjs": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "Gemini",
+        "gemini-2.5-flash",
+        "llama"
+      ]
+    },
+    "scripts/comparar.mjs": {
+      "proveedores": [
+        "gemini",
+        "groq"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "Gemini",
+        "Llamar",
+        "gemini",
+        "gemini-2.5-flash",
+        "gemini-usuario",
+        "lib/gemini-usuario",
+        "llamar"
+      ]
+    },
+    "scripts/modelos.mjs": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "Gemini",
+        "gemini-",
+        "gemini-2.5-flash",
+        "gemini-3.6-flash",
+        "lib/gemini-fallo.ts",
+        "llamando",
+        "llamarlo"
+      ]
+    },
+    "scripts/vigia.mjs": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openrouter"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "gemini",
+        "llamador"
+      ]
+    },
+    "scripts/espanol.mjs": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "scripts/lib/tables.mjs": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "supabase/gemini-key-schema.sql"
+      ]
+    },
+    "scripts/lib/muestra.mjs": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openrouter"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "Llamar",
+        "Nemotron",
+        "gemini",
+        "gemini-2.5-flash",
+        "gpt-oss",
+        "llamador",
+        "llamar"
+      ]
+    },
+    "scripts/lib/env.mjs": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_MODEL"
+      ]
+    },
+    ".github/workflows/vigia.yml": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openrouter"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "gemini-3.1-flash-lite"
+      ]
+    },
+    "src/components/Tutorial.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "src/components/CatalogoFicha.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "src/components/PreguntarGemini.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "gemini.google.com",
+        "gemini.google.com/app",
+        "lib/gemini-usuario",
+        "lib/gemini-usuario.ts"
+      ]
+    },
+    "src/components/GrammarReviewQuiz.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "lib/gemini-fallo.ts"
+      ]
+    },
+    "src/components/Quiz.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "llamada"
+      ]
+    },
+    "src/components/NotaFrase.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "llama"
+      ]
+    },
+    "src/components/NuevaGramatica.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "gemini",
+        "gemini-estado",
+        "gemini.formas.length",
+        "gemini.formas.map",
+        "gemini.marcadas",
+        "gemini.marcadas.filter",
+        "gemini.marcadas.map",
+        "gemini.texto",
+        "lib/gemini-usuario"
+      ]
+    },
+    "src/components/TopicEditor.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "gemini",
+        "gemini-estado",
+        "gemini-sin",
+        "gemini.formas.length",
+        "gemini.formas.map",
+        "gemini.frases.map",
+        "gemini.marcadas",
+        "gemini.marcadas.map",
+        "gemini.n",
+        "gemini.que",
+        "gemini.texto"
+      ]
+    },
+    "src/lib/traductor.ts": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openai",
+        "openrouter"
+      ],
+      "modelos": [
+        "Gemini",
+        "Nemotron",
+        "gemini-2.5-flash",
+        "gpt-oss",
+        "gpt-oss-120b",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ]
+    },
+    "src/lib/gemini-usuario.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "LLAMANDO",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-3-flash-preview",
+        "gemini-3.5-flash",
+        "gemini-3.6-flash",
+        "gemini.cuota",
+        "llama",
+        "llamada",
+        "supabase/gemini-key-schema.sql"
+      ]
+    },
+    "src/lib/familias.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "llama"
+      ]
+    },
+    "src/lib/catalogo.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "llama"
+      ]
+    },
+    "src/lib/grader.ts": {
+      "proveedores": [
+        "gemini",
+        "groq",
+        "openai",
+        "openrouter"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "Gemini",
+        "gemini-2.5-flash",
+        "gemini-3.5-flash-lite",
+        "gpt-oss",
+        "lib/gemini-fallo",
+        "lib/gemini-fallo.ts",
+        "llamada",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ]
+    },
+    "src/lib/formas.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "src/lib/gemini-fallo.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_MODEL",
+        "Gemini",
+        "Llama",
+        "lib/gemini-usuario.ts",
+        "llama",
+        "llamar"
+      ]
+    },
+    "src/lib/formas-gemini.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "gemini-usuario",
+        "lib/gemini-usuario.ts",
+        "llamada"
+      ]
+    },
+    "src/lib/i18n.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "Geminiは",
+        "gemini.ts",
+        "lib/gemini-usuario.ts",
+        "llama"
+      ]
+    },
+    "src/lib/supabase.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "src/lib/explainer.ts": {
+      "proveedores": [
+        "gemini",
+        "groq"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "Gemini",
+        "gemini-2.5-flash",
+        "lib/gemini-fallo"
+      ]
+    },
+    "src/app/api/grammar-explanation/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Claude",
+        "Gemini",
+        "lib/gemini-fallo",
+        "llamada"
+      ]
+    },
+    "src/app/api/grade/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "lib/gemini-fallo",
+        "llamada"
+      ]
+    },
+    "src/app/api/conversacion/transcribe/route.ts": {
+      "proveedores": [
+        "gemini",
+        "groq"
+      ],
+      "modelos": [
+        "Gemini",
+        "llamadas"
+      ]
+    }
+  },
+  "dhexen__kanji-srs": {
+    ".board/tasks.yaml": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "CLAUDE.md",
+        "Claude",
+        "Gemini",
+        "claude",
+        "gemini-fetch.ts",
+        "gemini-models.ts"
+      ]
+    },
+    "scripts/compare-gemini-quality.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-quality.ts"
+      ]
+    },
+    "scripts/import-vocab.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "Gemini",
+        "gemini-3.6-flash",
+        "geminiKey"
+      ]
+    },
+    "scripts/wk-diario.mjs": {
+      "proveedores": [
+        "anthropic"
+      ],
+      "modelos": [
+        "CLAUDE",
+        "CLAUDE_BIN",
+        "CLAUDE_CODE_OAUTH_TOKEN",
+        "Claude",
+        "claude",
+        "claude-code-",
+        "claude/settings.local.json",
+        "llama",
+        "native-binary/claude"
+      ]
+    },
+    "lib/store.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "gemini-3.6-flash",
+        "geminiApiKey",
+        "geminiModel",
+        "gemini_api_key",
+        "gemini_model"
+      ]
+    },
+    "lib/gemini-fetch.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_FALLBACK_CHAIN",
+        "Gemini",
+        "GeminiCallOpts",
+        "GeminiCallResult",
+        "gemini-models",
+        "llamadas",
+        "llamante",
+        "llamar"
+      ]
+    },
+    "lib/i18n.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "lib/admin-server.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "gemini_api_key"
+      ]
+    },
+    "lib/catalogo.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "lib/gemini-models.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_FALLBACK_CHAIN",
+        "GEMINI_FALLBACK_CHAIN.filter",
+        "GEMINI_FLASH_CHAIN",
+        "GEMINI_LITE_CHAIN",
+        "GEMINI_MODELS",
+        "GEMINI_MODELS.map",
+        "GEMINI_MODELS.some",
+        "Gemini",
+        "GeminiModel",
+        "api/gemini",
+        "api/gemini/route.ts",
+        "gemini-2.5-flash"
+      ]
+    },
+    "lib/admin-client.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "geminiApiKey"
+      ]
+    },
+    "lib/grammar-seed-core.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_FLASH_CHAIN",
+        "GEMINI_LITE_CHAIN",
+        "Gemini",
+        "lib/gemini-fetch",
+        "lib/gemini-models",
+        "llamadas"
+      ]
+    },
+    "lib/grammar-refresh-core.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_FLASH_CHAIN",
+        "gemini_throttled",
+        "lib/gemini-models"
+      ]
+    },
+    "lib/changelog.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "lib/progress.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "gemini_api_key"
+      ]
+    },
+    "lib/supabase.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "gemini-2.5-flash",
+        "gemini-3.6-flash",
+        "gemini_api_key",
+        "gemini_model",
+        "llama"
+      ]
+    },
+    "components/catalogo/CatalogoFicha.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "components/catalogo/CatalogoExplicacionIA.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "api/gemini",
+        "geminiApiKey",
+        "geminiModel"
+      ]
+    },
+    "components/import/ImportClient.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "api/gemini",
+        "gemini-1.5-flash",
+        "gemini-1.5-pro",
+        "gemini-2.0-flash",
+        "gemini-2.5-flash",
+        "gemini-3.5-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash",
+        "geminiApiKey"
+      ]
+    },
+    "components/admin/GrammarRefreshMonitor.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "gemini_throttled"
+      ]
+    },
+    "components/admin/AdminFillFullWord.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "geminiApiKey",
+        "geminiModel"
+      ]
+    },
+    "components/admin/AdminEnrichJlpt.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "geminiApiKey",
+        "geminiModel"
+      ]
+    },
+    "components/admin/AdminClient.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "geminiApiKey",
+        "geminiModel",
+        "llamada"
+      ]
+    },
+    "components/admin/AdminGenerateSchemes.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "geminiApiKey",
+        "geminiModel"
+      ]
+    },
+    "components/admin/AdminDashboard.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "llamada"
+      ]
+    },
+    "components/admin/GrammarSeedClient.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "gemini-",
+        "gemini-2.5-flash",
+        "gemini-3.1-flash-lite-preview",
+        "gemini-3.5-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash"
+      ]
+    },
+    "components/admin/AdminNonWordReview.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "geminiApiKey",
+        "geminiModel"
+      ]
+    },
+    "components/stats/StatsClient.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_MODELS",
+        "GEMINI_MODELS.map",
+        "Gemini",
+        "geminiApiKey",
+        "geminiKey",
+        "geminiKey.trim",
+        "geminiModel",
+        "geminiStepsOpen",
+        "lib/gemini-models"
+      ]
+    },
+    "components/grammar/GrammarClient.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "geminiApiKey"
+      ]
+    },
+    "components/context/ContextClient.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "api/gemini",
+        "geminiApiKey",
+        "geminiModel"
+      ]
+    },
+    "components/ui/HelpDrawer.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "components/vocabulary/VocabGlossary.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "geminiApiKey"
+      ]
+    },
+    "components/vocabulary/VocabAntonyms.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini",
+        "geminiApiKey",
+        "geminiModel"
+      ]
+    },
+    "components/grammar-test/GrammarTestClient.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "geminiApiKey"
+      ]
+    },
+    "app/guia-usuario/UserGuideClient.tsx": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "Gemini"
+      ]
+    },
+    "app/api/gemini/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "Llamada",
+        "gemini-1.5-flash",
+        "gemini-1.5-pro",
+        "gemini-2.0-flash",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-3.1-flash-lite-preview",
+        "gemini-3.5-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash"
+      ]
+    },
+    "app/api/wanikani/classify/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "gemini-3.6-flash",
+        "gemini_api_key",
+        "gemini_model",
+        "lib/gemini-fetch"
+      ]
+    },
+    "app/api/wanikani/sync/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "gemini-3.6-flash",
+        "geminiKey",
+        "geminiModel",
+        "gemini_api_key",
+        "gemini_model",
+        "lib/gemini-fetch"
+      ]
+    },
+    "app/api/admin/classify-vocab-full/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "GeminiFullResult",
+        "geminiApiKey",
+        "geminiApiKey.trim",
+        "lib/gemini-models"
+      ]
+    },
+    "app/api/admin/seed-grammar/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "gemini_api_key"
+      ]
+    },
+    "app/api/admin/grammar-refresh/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "gemini_api_key"
+      ]
+    },
+    "app/api/admin/process-images/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "GeminiClassification",
+        "geminiApiKey",
+        "geminiApiKey.trim",
+        "lib/gemini-fetch"
+      ]
+    },
+    "app/api/admin/classify-vocab/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "GeminiVocabClassification",
+        "geminiApiKey",
+        "geminiApiKey.trim",
+        "lib/gemini-fetch"
+      ]
+    },
+    "app/api/admin/jlpt/enrich/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_BATCH",
+        "Gemini",
+        "geminiApiKey",
+        "geminiApiKey.trim",
+        "geminiEnrich",
+        "lib/gemini-models"
+      ]
+    },
+    "app/api/admin/grammar/scheme/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_BATCH",
+        "Gemini",
+        "geminiApiKey",
+        "geminiApiKey.trim",
+        "geminiSchemes",
+        "lib/gemini-models"
+      ]
+    },
+    "app/api/admin/vocab/scan-non-words/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_BATCH",
+        "Gemini",
+        "geminiApiKey",
+        "geminiApiKey.trim",
+        "geminiJudge",
+        "lib/gemini-models"
+      ]
+    },
+    "app/api/admin/vocab/fill-adjectives/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "GeminiAdj",
+        "geminiApiKey",
+        "geminiApiKey.trim",
+        "lib/gemini-fetch"
+      ]
+    },
+    "app/api/admin/vocab/fill-full-word/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_BATCH",
+        "Gemini",
+        "geminiApiKey",
+        "geminiApiKey.trim",
+        "geminiFullSpellings",
+        "lib/gemini-models"
+      ]
+    },
+    "app/api/admin/vocab/antonyms/auto-detect/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "GEMINI_BATCH",
+        "Gemini",
+        "geminiAntonyms",
+        "geminiApiKey",
+        "geminiApiKey.trim",
+        "geminiError",
+        "lib/gemini-models"
+      ]
+    },
+    "app/api/admin/seed-grammar/step/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "Gemini",
+        "gemini_api_key"
+      ]
+    },
+    "app/api/admin/seed-grammar/test/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY",
+        "gemini_api_key",
+        "lib/gemini-fetch"
+      ]
+    },
+    "app/api/cron/grammar-refresh/route.ts": {
+      "proveedores": [
+        "gemini"
+      ],
+      "modelos": [
+        "GEMINI_API_KEY"
+      ]
+    },
+    ".github/workflows/wk-diario.yml": {
+      "proveedores": [
+        "anthropic"
+      ],
+      "modelos": [
+        "CLAUDE_CODE_OAUTH_TOKEN",
+        "Claude",
+        "anthropic-ai/claude-code",
+        "claude"
+      ]
+    }
+  },
+  "dhexen__tokiotokioto-web": {
+    ".board/tasks.yaml": {
+      "proveedores": [
+        "ollama"
+      ],
+      "modelos": [
+        "CLAUDE.md",
+        "llamada"
+      ]
+    },
+    "tema/tokiotokioto/assets/js/tema.js": {
+      "proveedores": [
+        "ollama"
+      ],
+      "modelos": [
+        "llamada"
+      ]
+    }
+  }
+}

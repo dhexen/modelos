@@ -1,0 +1,85 @@
+# El vigía de modelos (vigia.py): cada lunes busca modelos de IA gratuitos, los
+# prueba con la prueba de cada tarea de proyectos.json y publica en elegidos.json
+# titular + 2 reservas de las que tienen 3 aprobados. No escribe en ningún otro
+# repo: cada proyecto lee elegidos.json por su cuenta (y usa su lista de siempre
+# si no puede), así que no hace falta ningún token de otros proyectos.
+#
+# Los proyectos lo leen de:
+#   https://raw.githubusercontent.com/dhexen/modelos/main/elegidos.json
+# (por eso este repo es público; las claves van como secretos, no en el código).
+#
+# Los lunes a las 06:11 UTC: después de la vigía diaria de hellotalk (05:23),
+# con el cupo del día recién puesto a cero y nadie estudiando.
+#
+# A mano: pestaña Actions → «Vigía de modelos» → «Run workflow» (con
+# «publicar» desmarcado solo hace el informe).
+#
+# Secretos del repo (Settings → Secrets and variables → Actions):
+#   OPENROUTER_API_KEY, GROQ_API_KEY   el que falte, ese proveedor no se prueba
+#   GMAIL_USER, GMAIL_APP_PASSWORD     sin ellos el informe sale solo aquí
+# Correo solo si cambia algún modelo o hay avisos.
+
+name: Vigía de modelos
+
+on:
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar los modelos elegidos en elegidos.json"
+        type: boolean
+        default: true
+  schedule:
+    - cron: "11 6 * * 1"
+
+concurrency:
+  group: vigia
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # solo para el commit de elegidos.json en este repo
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    # Cada modelo son 3 peticiones de 80 frases; uno lento puede tardar minutos.
+    timeout-minutes: 120
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GMAIL_USER: ${{ secrets.GMAIL_USER }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      PUBLICAR: ${{ github.event_name == 'schedule' || inputs.publicar }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tests
+        run: python -m unittest discover -s tests
+
+      - name: Vigilar
+        run: |
+          if [ "$PUBLICAR" = "true" ]; then
+            python vigia.py --publicar --correo
+          else
+            python vigia.py --correo
+          fi
+
+      - name: Publicar elegidos.json
+        if: env.PUBLICAR == 'true'
+        run: |
+          if git diff --quiet -- elegidos.json; then
+            echo "elegidos.json sin cambios"
+            exit 0
+          fi
+          git config user.name "Vigía de modelos"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add elegidos.json
+          git commit -m "Vigía: modelos elegidos $(date -u +%F)"
+          git push
+
+      - name: Informe en el resumen
+        if: always()
+        run: cat informes/ultimo.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
