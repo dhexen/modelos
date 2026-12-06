@@ -14,9 +14,11 @@ El estado del proyecto vive en `.board/tasks.yaml`. Es la única fuente de verda
 
 Lo aprendido en tareas anteriores de este repo (lo apunta el agente del tablero al acabar cada tarea; si algo está mal, bórralo sin más).
 
-- Los proyectos hermanos viven en ../dhexen__* respecto a este repo; el vigía los lee y escribe por ruta relativa, y su .env real no está en git (solo .env.example).
+- El vigía corre en GitHub Actions (.github/workflows/vigia.yml), NO en el PC Linux: decisión del usuario (06-12-2026). La Action clona los proyectos que toca en proyectos/<nombre> (--base proyectos); en local, por defecto son ../dhexen__*.
+- Los casos de validación de texto viven en validacion/ de este repo, no en el proyecto.
 - En este equipo el Python es 3.14: los tests se lanzan con `python3 -m unittest discover -s tests`.
-- Los tests de modelos que escriben en ~/.ani-web.json deben fijar HOME a una carpeta temporal para no tocar los ajustes reales.
+- ani-web traduce con el buzón de hellotalk, no con ~/.ani-web.json: el destino real es POR_DEFECTO en hellotalk/src/lib/traductor.ts (commit directo en main, decisión del usuario).
+- OpenRouter da 50 peticiones al día para toda la cuenta: no gastar peticiones reales en pruebas si un falso sirve.
 - hellotalk tiene su propia vigilancia diaria (npm run vigia, GitHub Actions) con su cupo gratis compartido con la web: no medir sus modelos desde aquí.
 <!-- notas del agente: fin -->
 
