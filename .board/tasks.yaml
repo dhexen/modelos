@@ -49,8 +49,15 @@ tasks:
     updated: 2026-12-06
     subtasks:
       - title: "Inventario de usos de IA en hellotalk, grimorio y ani-web"
-        status: en_curso
+        status: hecho
       - title: "Decidir: cómo se mide cada uso"
+        status: hecho
+        notes: "06-12-2026. Todo desde modelos: la Action ejecuta la prueba de cada proyecto con su código y su base de datos (datos privados: frases de alumnos, libros de pago) y solo publica la nota; las vigías de hellotalk y grimorio se apagan cuando la central funcione. hellotalk: corrector (100 frases del profesor) y explicador (contra las explicaciones investigadas, con juez). Grimorio: una lista para sus 4 usos, medida con el plan táctico. Japonés→español: tarea en el vigía + origen en el buzón; ani-web aparte en su tablero."
+      - title: "Vigía diario con presupuesto por proveedor y estado guardado"
+        status: pendiente
+      - title: "Japonés→español: casos TED2020 ja-es y origen en el buzón"
+        status: pendiente
+      - title: "Apagar las vigías de hellotalk y grimorio cuando la central funcione"
         status: pendiente
       - title: "Tareas en proyectos.json y sus pruebas"
         status: pendiente
