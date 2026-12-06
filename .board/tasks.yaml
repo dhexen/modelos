@@ -8,3 +8,17 @@ tasks:
     status: en_curso
     updated: 2026-12-06
     agent: trabajando
+    agent_model: sonnet
+    subtasks:
+      - title: "Inventario de usos de IA por proyecto"
+        status: pendiente
+      - title: "Vigía: consultar catálogos de modelos gratuitos"
+        status: pendiente
+      - title: "Ranking por tarea: titular + 2 reservas"
+        status: pendiente
+      - title: "Aplicar modelos elegidos a cada proyecto"
+        status: pendiente
+      - title: "Cron semanal e informe"
+        status: pendiente
+      - title: "Tests y documentación"
+        status: pendiente
