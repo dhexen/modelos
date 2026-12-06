@@ -1,0 +1,54 @@
+{
+  "_nota": "Qué tareas hace la IA en cada proyecto y dónde se fija su modelo. 'perfil' elige los pesos del ranking; 'destinos' dice qué fichero reescribir (formato 'env': CLAVE=a,b,c en un .env).",
+  "tareas": [
+    {
+      "id": "hellotalk-corrector",
+      "proyecto": "dhexen__hellotalk",
+      "descripcion": "Corrige frases del alumno (modo examen): necesita precisión y JSON estable. Los «lite» no valen.",
+      "perfil": "precision",
+      "excluir": [
+        "lite"
+      ],
+      "destinos": [
+        {
+          "tipo": "env",
+          "fichero": ".env.example",
+          "clave": "CORRECTOR_SUPLENTES",
+          "modelos": "todos"
+        }
+      ]
+    },
+    {
+      "id": "traduccion-lotes",
+      "proyecto": "dhexen__ani-web-arr",
+      "descripcion": "Traduce subtítulos por lotes de ~80 frases (ani-web-arr/traducir.py y hellotalk/traductor.ts): contexto largo y velocidad.",
+      "perfil": "traduccion",
+      "excluir": [],
+      "destinos": [
+        {
+          "tipo": "env",
+          "proyecto": "dhexen__hellotalk",
+          "fichero": ".env.example",
+          "clave": "ANI_WEB_MODELOS",
+          "modelos": "todos",
+          "crear": false
+        }
+      ]
+    },
+    {
+      "id": "kanji-srs-gemini",
+      "proyecto": "dhexen__kanji-srs",
+      "descripcion": "Usa Gemini (lib/gemini-fetch.ts, scripts/compare-gemini-quality.ts) para contenido de vocabulario. Solo informe: el modelo está en el código.",
+      "perfil": "precision",
+      "excluir": [
+        "lite"
+      ],
+      "destinos": []
+    }
+  ],
+  "proveedores": [
+    "openrouter",
+    "groq"
+  ],
+  "_pendiente": "traducir.py (BANQUILLO) y grader.ts (PEDIDO) fijan modelos en el código; no se reescriben solos: el vigía los avisa en el informe si difieren."
+}
