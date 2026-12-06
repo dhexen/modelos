@@ -51,7 +51,8 @@ def emparejar_subs(en, es):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--en", required=True); ap.add_argument("--es", required=True)
-    ap.add_argument("--salida", required=True)
+    ap.add_argument("--salida", default=str(Path(__file__).resolve().parent.parent / "dhexen__ani-web-arr" / "validacion" / "traduccion-en-es.json"),
+                    help="por defecto, la ruta que lee el vigía para ani-web")
     ap.add_argument("--max", type=int, default=400, help="máximo de frases (defecto 400)")
     a = ap.parse_args()
     t_en, t_es = Path(a.en).read_text(errors="ignore"), Path(a.es).read_text(errors="ignore")

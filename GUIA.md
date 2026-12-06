@@ -10,7 +10,7 @@ python3 --version # cualquier 3.9+ vale; no hay que instalar nada
 
 ## 1. El fichero de casos de ani-web (texto largo inglés + español verificado)
 
-**Dónde va:** `~/tablero-agente/repos/dhexen__ani-web-arr/validacion/traduccion-en-es.json` (crea la carpeta `validacion`). No me lo mandes: **no lo escribes a mano**; el script `crear_casos.py` lo genera a partir de dos ficheros. Hace falta que lo subas tú al repo de ani-web (o lo dejes solo en el PC; el vigía lo lee de esa ruta).
+**Dónde va:** `~/tablero-agente/repos/dhexen__ani-web-arr/validacion/traduccion-en-es.json` (crea la carpeta `validacion`). No me lo mandes: **no lo escribes a mano**; el script `crear_casos.py` lo genera a partir de dos ficheros. 
 
 **De dónde sacar el texto (de mejor a peor):**
 
@@ -26,15 +26,23 @@ python3 --version # cualquier 3.9+ vale; no hay que instalar nada
 
 **No uses** como «verdad» el español que ya genera ani-web (sería medirse contra sí mismo) ni traducciones automáticas.
 
+**Cómo «subirlo» a esa dirección: no se sube nada.** Esa ruta es una carpeta de este mismo PC Linux y el vigía la lee desde ahí; `crear_casos.py` crea la carpeta y el JSON él solo (si omites `--salida`, ya escribe justo en esa ruta). Lo único que puede hacer falta es llevar **al PC** los ficheros de origen (`en.srt`/`es.srt` o los `.txt`), según dónde los tengas:
+
+- **Ya están en este PC** (el episodio, o lo descargado de OPUS): no hay que mover nada, usa su ruta en `--en` y `--es` (arrastrar el fichero a la terminal pega su ruta).
+- **Están en otro ordenador de tu red** (p. ej. el Windows): desde ese ordenador, `scp en.srt es.srt dhexen@IP_DEL_PC:~/` (si el PC tiene SSH activado; la IP sale de `hostname -I` en el PC). Luego usa `~/en.srt` y `~/es.srt`.
+- **Sin SSH**: pásalos con un pendrive o con Google Drive/Dropbox (descárgalos en el PC) y usa la ruta donde queden, p. ej. `~/Descargas/en.srt`.
+
+Comprueba que están: `ls ~/en.srt ~/es.srt` (o la ruta que uses).
+
 **Generar el JSON:**
 ```sh
 # con subtítulos (se emparejan por tiempo):
-python3 crear_casos.py --en en.srt --es es.srt \
-    --salida ../dhexen__ani-web-arr/validacion/traduccion-en-es.json --max 200
+python3 crear_casos.py --en ~/en.srt --es ~/es.srt --max 200   # escribe en ani-web-arr/validacion/
 # o con dos ficheros de texto con las mismas líneas (TED):
-python3 crear_casos.py --en en.txt --es es.txt \
-    --salida ../dhexen__ani-web-arr/validacion/traduccion-en-es.json --max 200
+python3 crear_casos.py --en ~/en.txt --es ~/es.txt --max 200
 ```
+Comprueba que existe: `ls -l ../dhexen__ani-web-arr/validacion/`. **Hacer commit en el repo de ani-web es opcional** (el vigía solo necesita el fichero en esa carpeta de este PC); si quieres guardarlo en git: `cd ../dhexen__ani-web-arr && git add validacion && git commit -m "Casos de validación en-es"`.
+
 Qué comprobar: el script dice cuántas parejas descarta y cuántas quedan; abre el JSON y mira ~10 frases al azar. **200 frases** son suficientes y gastan poco cupo (5 peticiones por modelo). Con menos de 50 avisa de que es poco fiable.
 
 ## 2. El cron único y las claves
