@@ -1,5 +1,5 @@
 {
-  "_nota": "Qué tareas hace la IA en cada proyecto y dónde se fija su modelo. 'perfil' elige los pesos del ranking; 'destinos' dice qué fichero reescribir (formato 'env': CLAVE=a,b,c en un .env).",
+  "_nota": "Cada tarea es independiente: sus propios candidatos ('candidatos'), su propia prueba ('validacion', ver validar.py), su titular+reservas y sus destinos. Un solo cron (cron/vigia-semanal.sh) recorre todas.",
   "tareas": [
     {
       "id": "hellotalk-corrector",
@@ -14,9 +14,22 @@
           "tipo": "env",
           "fichero": ".env.example",
           "clave": "CORRECTOR_SUPLENTES",
-          "modelos": "todos"
+          "modelos": "todos",
+          "auto": false
         }
-      ]
+      ],
+      "candidatos": {
+        "fijos": [
+          "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "openai/gpt-oss-120b"
+        ],
+        "max_evaluar": 6
+      },
+      "validacion": {
+        "tipo": "comando",
+        "comando": [],
+        "_pendiente": "conectar `npm run muestra` de hellotalk (100 frases): debe imprimir en la última línea {\"puntuacion\":0..1,\"aprobado\":bool}"
+      }
     },
     {
       "id": "traduccion-lotes",
@@ -33,7 +46,24 @@
           "modelos": "todos",
           "crear": false
         }
-      ]
+      ],
+      "candidatos": {
+        "fijos": [
+          "openai/gpt-oss-120b",
+          "nvidia/nemotron-3-ultra-550b-a55b:free"
+        ],
+        "max_evaluar": 8
+      },
+      "validacion": {
+        "tipo": "texto_referencia",
+        "casos": "validacion/traduccion-en-es.json",
+        "consigna": "Traduce al español cada línea de subtítulo, sin añadir ni omitir nada.",
+        "lote": 40,
+        "minimo_similitud": 0.9,
+        "minimo_exacto": 0.0
+      },
+      "min_aplicar": 3,
+      "_casos": "Pon en ani-web-arr/validacion/traduccion-en-es.json un texto largo en inglés con su traducción buena: [{\"entrada\":\"...\",\"esperado\":\"...\"}, ...]. Mientras no exista, la tarea sale SIN VALIDAR."
     },
     {
       "id": "kanji-srs-gemini",

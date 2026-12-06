@@ -7,6 +7,7 @@ y (con --aplicar) los escribe en los proyectos. Solo biblioteca estándar.
   python3 vigia.py --offline f.json  # usa un catálogo guardado (pruebas)
 """
 import argparse, json, os, re, subprocess, sys, time, urllib.request
+import validar
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -103,6 +104,29 @@ def elegir(catalogo, tarea, ahora=None):
     return top[:3]
 
 
+def elegir_validado(catalogo, tarea, base, clave, llamar=validar.llamar_modelo):
+    """Preselecciona candidatos (fijos + mejores del ranking), los valida con la prueba DE ESE proyecto
+    y devuelve (top, filas_informe, validado). Solo cuentan los aprobados; los reserva se rellenan por puntuación."""
+    cfg = tarea["validacion"]
+    carpeta = Path(base) / tarea["proyecto"]
+    cand = tarea.get("candidatos", {})
+    por_id = {m["id"]: m for m in catalogo}
+    todos = [por_id[i] for i in cand.get("fijos", []) if i in por_id]
+    ranking = puntuar([m for m in catalogo if compatible(m) and m["texto"] and not NO_VALEN.search(m["id"])
+                       and not any(e.lower() in m["id"].lower() for e in tarea.get("excluir", []))], tarea["perfil"])
+    for m in ranking:
+        if m not in todos and len(todos) < cand.get("max_evaluar", 8):
+            todos.append(m)
+    filas, buenos = [], []
+    for m in todos:
+        r = validar.validar(clave, cfg, m["id"], m["proveedor"], carpeta, llamar=llamar)
+        filas.append((m, r))
+        if r.get("aprobado"):
+            buenos.append((r["puntuacion"], m["puntos"] if "puntos" in m else 0, m))
+    buenos.sort(key=lambda x: (-x[0], -x[1]))
+    return [m for _, _, m in buenos[:3]], filas
+
+
 def nombre_para_proyecto(m):
     """Convención de los proyectos: «:free» → OpenRouter; con barra → Groq; sin barra → Gemini."""
     return m["id"]
@@ -132,6 +156,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--aplicar", action="store_true")
     ap.add_argument("--offline", help="catálogo JSON guardado en vez de consultar la red")
+    ap.add_argument("--tarea", help="ejecutar solo esta tarea (id de proyectos.json)")
+    ap.add_argument("--sin-validar", action="store_true", help="ignora las validaciones: solo heurística")
     ap.add_argument("--base", default=str(RAIZ), help="carpeta con los proyectos")
     a = ap.parse_args(argv)
     cfg = json.loads((AQUI / "proyectos.json").read_text())
@@ -150,15 +176,35 @@ def main(argv=None):
     informe = [f"# Informe del vigía · {datetime.now(timezone.utc):%Y-%m-%d}", f"{len(cat)} modelos gratuitos vistos.\n"]
     tocados = {}
     for t in cfg["tareas"]:
-        top = elegir(cat, t)
+        if a.tarea and t["id"] != a.tarea:
+            continue
         informe.append(f"## {t['id']} ({t['proyecto']})")
+        v = t.get("validacion")
+        if v and not a.sin_validar and validar.disponible(v, Path(a.base) / t["proyecto"]):
+            top, filas = elegir_validado(cat, t, a.base, t["id"])
+            for m, r in filas:
+                estado = "✔" if r.get("aprobado") else ("✘ " + r["error"] if "error" in r else "✘")
+                informe.append(f"  · validado `{m['id']}`: {r.get('puntuacion', 0):.3f} {estado}")
+            minimo = t.get("min_aplicar", 3)
+            if len(top) < minimo:
+                informe.append(f"- ⚠ solo {len(top)} aprobados (hacen falta {minimo}): no cambio nada")
+                continue
+        else:
+            top = elegir(cat, t)
+            informe.append("- ⚠ SIN VALIDAR (sin prueba configurada o sin sus casos): solo heurística")
+            if v and not a.sin_validar:  # la prueba existe pero no se puede correr: no se toca el proyecto
+                informe.append(f"- ⚠ falta {v.get('casos') or 'el comando de validación'} en {t['proyecto']}: no aplico nada")
+                continue
         for rol, m in zip(["titular", "reserva 1", "reserva 2"], top):
             informe.append(f"- {rol}: `{m['id']}` ({m['proveedor']}, {m['puntos']})")
-        if len(top) < 3:
-            informe.append("- ⚠ menos de 3 candidatos: no aplico nada")
+        if len(top) < t.get("min_aplicar", 3):
+            informe.append("- ⚠ menos candidatos de los necesarios: no aplico nada")
             continue
         ids = [nombre_para_proyecto(m) for m in top]
         for d in t["destinos"]:
+            if not d.get("auto", True):
+                informe.append(f"  · {d['fichero']}: propuesta `{d['clave']}={','.join(ids)}` (auto=false, no se escribe)")
+                continue
             proy = d.get("proyecto", t["proyecto"])
             ruta = Path(a.base) / proy / d["fichero"]
             if not a.aplicar:
