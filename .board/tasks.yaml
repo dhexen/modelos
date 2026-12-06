@@ -5,7 +5,7 @@ tasks:
     title: "Vigia comun para todos los proyectos"
     description: "Varios de mis proyectos usan IA para hacer distintas cosas, primero sería detectar entre todos los proyectos para que se usa la IA y luego me gustaría hacer un cron vigia para buscar modelos gratuitos de ia para hacer ese tipo de tareas, encontrar cual son los 3 mejores (titular + 2 reservas) y automaticamente poner esos modelos en los proyectos que los necesite."
     why: "Cada semana salen modelos nuevos o versiones superiores a lo que se usa y no quiero estar usando un modelo antiguo teniendo una versión mejor o que mi version la quiten y entonces la web daria error."
-    status: revision
+    status: en_curso
     updated: 2026-12-06
     agent: hecho
     agent_model: sonnet
