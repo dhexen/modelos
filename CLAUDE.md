@@ -19,7 +19,9 @@ Lo aprendido en tareas anteriores de este repo (lo apunta el agente del tablero 
 - En este equipo el Python es 3.14: los tests se lanzan con `python3 -m unittest discover -s tests`.
 - Modelo «pull» (decisión del usuario, 06-12-2026): el vigía NO escribe en otros repos; publica elegidos.json en este repo (público) y cada proyecto lo lee. hellotalk/src/lib/traductor.ts (modelosVigentes) es el ejemplo. Solo entran los proyectos que lo necesitan, y cada tarea tiene su tipo de IA (entrada/salida) y su propia prueba.
 - OpenRouter da 50 peticiones al día para toda la cuenta: no gastar peticiones reales en pruebas si un falso sirve.
-- hellotalk tiene su propia vigilancia diaria (npm run vigia, GitHub Actions) con su cupo gratis compartido con la web: no medir sus modelos desde aquí.
+- Todo se mide desde aquí (decisión del usuario, 06-12-2026, T-002): las pruebas de tipo comando ejecutan el código del proyecto (hellotalk scripts/medir.mjs, Grimorio scripts/medir-tacticas.mjs) descargado por preparar.py con PROYECTOS_TOKEN. Los registros de la Action son públicos: un comando solo puede sacar su línea JSON con la nota; nunca frases de alumnos (hellotalk) ni texto de libros (Grimorio).
+- Presupuesto diario por proveedor en proyectos.json (presupuesto + cupo por tarea): las claves son las de las webs. Las vigías propias de hellotalk (vigia.yml) y del Grimorio (vigia-tacticas.yml) siguen activas hasta que el central publique sus tareas; luego se apagan.
+- El vigía no tiene lista de japonés en ani-web aún: el buzón de hellotalk ya admite origen «ja» (traduccion-ja-es), pero ani-web no detecta ni descarga subtítulos japoneses (tarea en su tablero).
 <!-- notas del agente: fin -->
 
 <!-- modelos: inicio (lo mantiene el agente del tablero) -->

@@ -1,10 +1,29 @@
 {
   "_nota": "Solo están los proyectos que usan el vigía. Cada tarea es independiente: qué tipo de IA necesita (entrada/salida: text, image, audio…), cómo se prueba y contra qué se mide (validacion, ver validar.py), qué modelos no valen (excluir) y a cuántos probar. Lo que aprueba se publica en elegidos.json y el proyecto lo lee por su cuenta. Sin validacion, solo informe. Cómo añadir una tarea: README.md.",
+  "presupuesto": {
+    "openrouter": 30,
+    "groq": 200,
+    "gemini": 18
+  },
+  "_presupuesto": "Peticiones al día que el vigía puede gastar, para todas las tareas juntas: las claves son las de las webs. OpenRouter da 50 al día a toda la cuenta; Groq va por tokens (200.000/día por modelo); Gemini, 20 al día por modelo, y corre a las 06:11 UTC, antes de que su cupo se ponga a cero (08:00 UTC). Cada tarea tiene además su tope (`cupo`). Lo que no cabe hoy se mide otro día: las pruebas de comando retoman donde lo dejaron.",
+  "repos": {
+    "dhexen__hellotalk": {
+      "github": "dhexen/hellotalk",
+      "rama": "main",
+      "instalar": "npm ci --ignore-scripts --no-audit --no-fund"
+    },
+    "dhexen__grimorio-del-master": {
+      "github": "dhexen/grimorio-del-master",
+      "rama": "master",
+      "instalar": "npm ci --ignore-scripts --no-audit --no-fund"
+    }
+  },
+  "_repos": "Proyectos privados cuya prueba es un comando: preparar.py los descarga (con PROYECTOS_TOKEN, solo lectura) en proyectos/<clave> y los instala. Su salida no se enseña: los registros de este repo son públicos.",
   "tareas": [
     {
       "id": "hellotalk-corrector",
       "proyecto": "dhexen__hellotalk",
-      "descripcion": "Corrige frases del alumno (modo examen): necesita precisión y JSON estable. Los «lite» no valen.",
+      "descripcion": "Corrige frases del alumno (modo examen): necesita precisión y JSON estable. Lo usa src/lib/grader.ts.",
       "entrada": [
         "text"
       ],
@@ -15,7 +34,103 @@
       "excluir": [
         "lite"
       ],
-      "delegado": "hellotalk ya tiene su propia vigilancia diaria (`npm run vigia`, GitHub Actions) que mide sobre sus 100 frases congeladas; duplicarla gastaría el cupo gratis que comparte con la web"
+      "proveedores": [
+        "gemini",
+        "groq"
+      ],
+      "candidatos": {
+        "fijos": [
+          "gemini-2.5-flash",
+          "openai/gpt-oss-20b",
+          "openai/gpt-oss-120b"
+        ],
+        "max_evaluar": 6
+      },
+      "validacion": {
+        "tipo": "comando",
+        "comando": [
+          "node",
+          "--import",
+          "./tests/register.mjs",
+          "scripts/medir.mjs",
+          "--uso",
+          "corrector",
+          "--modelo",
+          "{modelo}",
+          "--proveedor",
+          "{proveedor}"
+        ],
+        "requiere": "scripts/medir.mjs",
+        "env": {
+          "NEXT_PUBLIC_SUPABASE_URL": "HELLOTALK_SUPABASE_URL",
+          "SUPABASE_SERVICE_ROLE_KEY": "HELLOTALK_SUPABASE_SERVICE_ROLE_KEY"
+        },
+        "timeout": 3000,
+        "_mide": "Las 100 frases congeladas de la vigía de hellotalk (Supabase: vigia_muestra), con el mismo prompt que la web. Nota = 1 − falsos positivos (frases buenas que da por malas); aprueba con ≤15 % de falsos positivos y ≤5 % de respuestas rotas. Cada frase medida se guarda (vigia_frases): retoma otro día donde lo dejó. Las frases son de alumnos: no salen en la salida (solo la nota)."
+      },
+      "cupo": {
+        "gemini": 6,
+        "groq": 100
+      },
+      "remedir_dias": 14,
+      "min_publicar": 3,
+      "_lee": "hellotalk/src/lib/grader.ts (colaDelCorrector), sin los «lite». GEMINI_MODEL o CORRECTOR_SUPLENTES en Vercel mandan sobre esta lista.",
+      "_proveedores": "Sin OpenRouter: sus gratuitos van y vienen y el corrector no puede cambiar de modelo cada semana; además sus 50 diarias son del buzón y del Grimorio."
+    },
+    {
+      "id": "hellotalk-explicador",
+      "proyecto": "dhexen__hellotalk",
+      "descripcion": "Explica un punto de gramática cuando no hay explicación investigada (src/lib/explainer.ts). Solo Gemini: es lo que usa la web.",
+      "entrada": [
+        "text"
+      ],
+      "salida": [
+        "text"
+      ],
+      "perfil": "precision",
+      "excluir": [
+        "lite",
+        "gemma"
+      ],
+      "proveedores": [
+        "gemini"
+      ],
+      "candidatos": {
+        "fijos": [
+          "gemini-2.5-flash"
+        ],
+        "max_evaluar": 4
+      },
+      "validacion": {
+        "tipo": "comando",
+        "comando": [
+          "node",
+          "--import",
+          "./tests/register.mjs",
+          "scripts/medir.mjs",
+          "--uso",
+          "explicador",
+          "--modelo",
+          "{modelo}",
+          "--proveedor",
+          "{proveedor}"
+        ],
+        "requiere": "scripts/medir.mjs",
+        "env": {
+          "NEXT_PUBLIC_SUPABASE_URL": "HELLOTALK_SUPABASE_URL",
+          "SUPABASE_SERVICE_ROLE_KEY": "HELLOTALK_SUPABASE_SERVICE_ROLE_KEY"
+        },
+        "timeout": 1200,
+        "_mide": "6 gramáticas que ya tienen explicación investigada a mano. El modelo explica con el prompt de la web y un juez de Groq (gpt-oss-120b) la compara con la investigada (exactitud, cobertura, estructura, formato). 12 peticiones por modelo (6 Gemini + 6 Groq), de una vez o ninguna."
+      },
+      "cupo": {
+        "gemini": 12,
+        "groq": 12
+      },
+      "remedir_dias": 14,
+      "min_publicar": 2,
+      "_min_publicar": "Gemini gratis tiene pocos modelos que valgan: con titular y una reserva basta.",
+      "_lee": "hellotalk/src/lib/explainer.ts (modelosDelExplicador). GEMINI_MODEL en Vercel manda."
     },
     {
       "id": "traduccion-lotes",
@@ -53,7 +168,104 @@
         "_lote": "80 frases por petición, como ani-web: 3 peticiones por modelo (OpenRouter da 50 al día para toda la cuenta). Vercel corta a los 55 s, de ahí el máximo de 45 s por lote."
       },
       "min_publicar": 3,
-      "_lee": "hellotalk/src/lib/traductor.ts lee elegidos.json (tarea traduccion-lotes) cada hora; si no puede, usa POR_DEFECTO. ANI_WEB_MODELOS en Vercel manda sobre todo."
+      "_lee": "hellotalk/src/lib/traductor.ts (el buzón de ani-web) lee esta tarea para inglés o idioma sin decir; si no puede, POR_DEFECTO. ANI_WEB_MODELOS en Vercel manda sobre todo.",
+      "cupo": {
+        "openrouter": 9
+      },
+      "remedir_dias": 7
+    },
+    {
+      "id": "traduccion-ja-es",
+      "proyecto": "dhexen__ani-web-arr",
+      "descripcion": "Igual que traduccion-lotes pero de japonés: subtítulos de anime en japonés que ani-web manda al buzón con origen «ja».",
+      "entrada": [
+        "text"
+      ],
+      "salida": [
+        "text"
+      ],
+      "perfil": "traduccion",
+      "excluir": [
+        "lite",
+        "gpt-oss-20b",
+        "gemini"
+      ],
+      "_excluir": "Lo que el buzón no puede usar: gpt-oss-20b es el titular del corrector de hellotalk, Gemini tiene cupo de 20 al día que necesita la web y los «lite» traducen mal.",
+      "candidatos": {
+        "fijos": [
+          "openai/gpt-oss-120b",
+          "nvidia/nemotron-3-ultra-550b-a55b:free"
+        ],
+        "max_evaluar": 6
+      },
+      "validacion": {
+        "tipo": "texto_referencia",
+        "casos": "validacion/traduccion-ja-es.json",
+        "consigna": "Traduce del japonés al español cada línea de subtítulo, sin añadir ni omitir nada.",
+        "lote": 80,
+        "minimo_similitud": 0.65,
+        "minimo_exacto": 0.0,
+        "max_segundos_lote": 45,
+        "_casos": "En este repo. 200 frases de 5 charlas TED en japonés con su traducción humana al español (corpus TED2020 de OPUS, pareja es-ja), en bloques de 40 seguidas. La similitud entre traducciones de japonés varía más que de inglés: si ninguno aprueba, bajar minimo_similitud mirando el informe.",
+        "_lote": "80 frases por petición, como ani-web: 3 peticiones por modelo (OpenRouter da 50 al día para toda la cuenta). Vercel corta a los 55 s, de ahí el máximo de 45 s por lote."
+      },
+      "min_publicar": 3,
+      "_lee": "hellotalk/src/lib/traductor.ts con origen «ja»; si esta tarea no tiene lista, usa la de traduccion-lotes.",
+      "cupo": {
+        "openrouter": 9
+      },
+      "remedir_dias": 7
+    },
+    {
+      "id": "grimorio-ia",
+      "proyecto": "dhexen__grimorio-del-master",
+      "descripcion": "Todas las llamadas a IA del Grimorio del Máster (plan táctico de los encuentros, lugares…) usan una sola cola de modelos (src/lib/ia.js). Se mide con la más exigente: el plan táctico.",
+      "entrada": [
+        "text"
+      ],
+      "salida": [
+        "text"
+      ],
+      "perfil": "precision",
+      "excluir": [
+        "lite",
+        "coder",
+        "gemma"
+      ],
+      "proveedores": [
+        "openrouter",
+        "groq"
+      ],
+      "_proveedores": "Sin Gemini: decisión del Grimorio (18 nov), su cupo diario no da para medir y juzgar.",
+      "candidatos": {
+        "fijos": [
+          "openai/gpt-oss-120b",
+          "qwen/qwen3.8-27b"
+        ],
+        "max_evaluar": 5
+      },
+      "validacion": {
+        "tipo": "comando",
+        "comando": [
+          "node",
+          "scripts/medir-tacticas.mjs",
+          "{modelo}"
+        ],
+        "requiere": "scripts/medir-tacticas.mjs",
+        "env": {
+          "DB_URL": "GRIMORIO_DB_URL",
+          "DB_AUTH_TOKEN": "GRIMORIO_DB_AUTH_TOKEN"
+        },
+        "timeout": 3000,
+        "_mide": "12 encuentros reales congelados (Turso: ia_muestra). Nota = 60 % automática (JSON válido, nombra a cada enemigo, usa rasgos y conjuros de su ficha, no inventa) + 40 % de dos jueces de Groq. Aprueba con la muestra entera y 60/100. Hasta 36 peticiones por modelo (12 del modelo + 24 de jueces); retoma otro día (ia_mediciones). Las fichas salen de libros de pago: en la salida solo va la nota."
+      },
+      "cupo": {
+        "openrouter": 12,
+        "groq": 40
+      },
+      "remedir_dias": 7,
+      "min_publicar": 3,
+      "_lee": "grimorio src/lib/ia.js (banquilloDeLaBase): esta lista primero, luego la tabla ia_modelos y la reserva del código. VIGIA_URL=off en Render la apaga."
     },
     {
       "id": "kanji-srs-gemini",
@@ -70,6 +282,5 @@
         "lite"
       ]
     }
-  ],
-  "_pendiente": "ani-web-arr/traducir.py (BANQUILLO) fija en el código el banquillo propio, que solo se usa con claves puestas en Ajustes; no lee la lista."
+  ]
 }

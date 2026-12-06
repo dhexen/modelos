@@ -1,0 +1,802 @@
+[
+ {
+  "entrada": "さて例のハンス・ロスリングのグラフですが 示している内容ではなくて そこで示されなかったことを考えてみてください",
+  "esperado": "Una gráfica típica de Hans Rosling; piensen un momento, no en su significado, sino en lo que no incluye."
+ },
+ {
+  "entrada": "グラフが示しているのは ひとり当たりの GDP と 人口と寿命 それだけです",
+  "esperado": "Muestra el PIB per cápita, la población y la longevidad, no más que eso."
+ },
+ {
+  "entrada": "国ごとに 3 種類のデータが揃っています 3 種のデータです",
+  "esperado": "Tres grupos de variables para cada país, tres datos."
+ },
+ {
+  "entrada": "これは実に素晴らしい研究です",
+  "esperado": "Es magnífico. Muy buen trabajo."
+ },
+ {
+  "entrada": "経済が成長して行くときの 様子を理解する上で大変有用なことです",
+  "esperado": "Pienso que será extremadamente útil para entender cómo crecen las economías."
+ },
+ {
+  "entrada": "際立つ研究です",
+  "esperado": "Un trabajo brillante."
+ },
+ {
+  "entrada": "我々はニューヨーク・タイムズ・マガジンに この研究についての記事を書こうとしました",
+  "esperado": "Con él tratamos de escribir algo para la revista del New York Times, explicando cómo funciona eso."
+ },
+ {
+  "entrada": "このセザーの研究は素晴らしすぎて ニューヨーク・タイムズ・マガジンに 収まりきらないことが判明しました",
+  "esperado": "Lo que aprendimos fue que el trabajo de César era demasiado bueno para explicarlo en esa revista."
+ },
+ {
+  "entrada": "5000 種類です セザーのデータに登場するすべての 項目を数え上げたとして",
+  "esperado": "5.000 productos. Piensen en contar cada una de las referencias de productos de los datos de César Hidalgo."
+ },
+ {
+  "entrada": "一項目に一秒かけて 読み上げていくと",
+  "esperado": "Digamos un segundo por cada referencia."
+ },
+ {
+  "entrada": "このセッションほどの時間で 5000種全てを数え終わります",
+  "esperado": "En lo que dura esta sesión habríamos contado los 5.000."
+ },
+ {
+  "entrada": "同じことを ウォールマートで売られている商品の全てに行うとすると",
+  "esperado": "Ahora imagínense hacer lo mismo con todos los productos que se venden en Walmart."
+ },
+ {
+  "entrada": "10万点ありますから 丸一日かかるでしょう",
+  "esperado": "Hay 100.000. Nos llevaría todo el día."
+ },
+ {
+  "entrada": "ではこんどは 大きな経済圏のあらゆる製品とサービスを 数え上げるとしたらどうでしょう 例えば東京やロンドンやニューヨークです",
+  "esperado": "Ahora piensen en tratar de contar todos los productos y servicios que se venden en las grandes economías como Tokio, Londres o New York."
+ },
+ {
+  "entrada": "エジンバラだと難しくなる点は ウィスキーとタータンも数えなければならないことです",
+  "esperado": "Más difícil sería en Edimburgo porque habría que contar todo el whisky y todo el tartán."
+ },
+ {
+  "entrada": "ニューヨークでの製品とサービスを 全て数え上げたら 100億点になります 317年かかることになります",
+  "esperado": "Si se quiere contar todos los productos y servicios en oferta en New York, hay 10.000 millones, nos tomaría 317 años."
+ },
+ {
+  "entrada": "われわれが作り上げた経済はこれほど複雑なのです",
+  "esperado": "Esto muestra la complejidad de la economía que hemos creado."
+ },
+ {
+  "entrada": "ここでは商品の数を数えただけです",
+  "esperado": "Y esto apenas contando tostadoras."
+ },
+ {
+  "entrada": "中東問題を解決を目指してはいないのに",
+  "esperado": "No es el problema del Cercano Oriente."
+ },
+ {
+  "entrada": "信じがたいほどの複雑さです",
+  "esperado": "Ahí la complejidad es increíble."
+ },
+ {
+  "entrada": "この見方で言うならー 私たちの頭脳が進化してきた社会には 300 種の製品とサービスがありました",
+  "esperado": "Algo de contexto; las sociedades en que evolucionaron nuestros cerebros tenían unos 300 productos y servicios."
+ },
+ {
+  "entrada": "つまり5分で数え上げられます",
+  "esperado": "Se podían contar en cinco minutos."
+ },
+ {
+  "entrada": "こんな複雑な世界に私たちは囲まれています",
+  "esperado": "Así es la complejidad del mundo que nos rodea."
+ },
+ {
+  "entrada": "おそらくはそれゆえに ゴッド・コンプレックスに誘惑されるのです",
+  "esperado": "Tal vez por eso es que el complejo de Dios es tan atractivo."
+ },
+ {
+  "entrada": "決してわかりはしません",
+  "esperado": "Nunca lo sabremos."
+ },
+ {
+  "entrada": "ニヒリズムを唱えているのではありません",
+  "esperado": "Y no traigo un mensaje nihilista."
+ },
+ {
+  "entrada": "複雑な世界の複雑な問題は解決できないと 言いたいわけではありません",
+  "esperado": "No quiero decir que no se puedan resolver los problemas complicados de este mundo complejo."
+ },
+ {
+  "entrada": "しかし課題を解決する方法は 謙虚な取り組みによるものです ゴッド・コンプレックスは捨てて 実際に有効な課題解決の方法を適用するのです",
+  "esperado": "Pero la manera de hacerlo es con humildad. Hay que prescindir del complejo de Dios y usar una técnica de solución de problemas que funcione."
+ },
+ {
+  "entrada": "うまく機能しているー 複雑なシステムがあればそれは 試行錯誤の中でー 進化したシステムなのです",
+  "esperado": "Muéstrenme un sistema complejo que funcione y yo les mostraré un sistema que ha evolucionado por ensayo y error."
+ },
+ {
+  "entrada": "この赤ちゃんは試行錯誤から生まれました",
+  "esperado": "Este bebé fue producido por ensayo y error."
+ },
+ {
+  "entrada": "あいまいな言い方でしたね",
+  "esperado": "Yo sé que esta afirmación es ambigua."
+ },
+ {
+  "entrada": "明確にしましょう",
+  "esperado": "Debería clarificarla."
+ },
+ {
+  "entrada": "この赤ちゃんという肉体は進化の結果です",
+  "esperado": "El bebé es un ser humano; viene de la evolución."
+ },
+ {
+  "entrada": "進化とは何でしょうか？",
+  "esperado": "¿Qué es la evolución?"
+ },
+ {
+  "entrada": "何百万年にもわたる変化と選択 変化と選択 試行と錯誤 試行と錯誤の繰り返しです",
+  "esperado": "Por millones de años, variación y selección. Variación y selección. Ensayo y error. Ensayo y error."
+ },
+ {
+  "entrada": "そして試行錯誤が奇跡を生み出すのは 生体系に限った話ではありません",
+  "esperado": "No sólo los sistemas biológicos producen milagros por ensayo y error."
+ },
+ {
+  "entrada": "産業応用にも適用できるのです",
+  "esperado": "Se puede ver en un contexto industrial."
+ },
+ {
+  "entrada": "例えば 洗剤を作りたいとしましょう",
+  "esperado": "Supongamos que se desea hacer un detergente."
+ },
+ {
+  "entrada": "ユニリーバみたいに リバプール近郊の工場で洗剤を製造しようとするとき",
+  "esperado": "Supónganse que somos Unilever y que queremos producir detergentes en una fábrica cerca a Liverpool."
+ },
+ {
+  "entrada": "どうやりますか？",
+  "esperado": "¿Cómo lo hacemos?"
+ },
+ {
+  "entrada": "満足に食べられる物がなくて",
+  "esperado": "pero no tenía suficiente para comer."
+ },
+ {
+  "entrada": "なんて強くて賢明な人でしょう",
+  "esperado": "Que fuerte y sabia, ¿verdad?"
+ },
+ {
+  "entrada": "ビジネススクールに通ったこともあり 今は獣医として働いています",
+  "esperado": "Ella hizo un curso en una escuela de comercio y ahora es veterinaria."
+ },
+ {
+  "entrada": "ダリットという 不可触民のカースト出身ですが ヤギの人工授精を仕事にしています",
+  "esperado": "Ella es una dalit, procede de una de las castas intocables, pero se dedica a la inseminación artificial en las cabras."
+ },
+ {
+  "entrada": "男性が圧倒的に多い職業ですし スニタにとっては より一層 難しくもあります 不可触民カーストの生まれだからです",
+  "esperado": "Es una profesión dominada por hombres y para Sunita, es sumamente difícil porque ella procede de una casta intocable."
+ },
+ {
+  "entrada": "しかし 懸命に働き",
+  "esperado": "Pero ha trabajado muy duro."
+ },
+ {
+  "entrada": "地域でヤギの出産を成功させてきたため ヤギのお医者さんとして有名になりました",
+  "esperado": "Ha llevado a cabo con éxito partos de cabras en la zona y es una conocida doctora de cabras."
+ },
+ {
+  "entrada": "最近は 国から賞を授与されました",
+  "esperado": "Hace poco, ganó un premio nacional."
+ },
+ {
+  "entrada": "私はスニタの家を訪れました お祝いの言葉を伝えるためです",
+  "esperado": "Yo fui a su casa a celebrarlo, a darle la enhorabuena."
+ },
+ {
+  "entrada": "村に着くと スニタの大きな看板があり",
+  "esperado": "Cuando llegué al pueblo, vi un póster enorme de Sunita."
+ },
+ {
+  "entrada": "笑顔の彼女が写っていました",
+  "esperado": "Ella sonreía en esa foto."
+ },
+ {
+  "entrada": "私はとてもびっくりしました その村出身である不可触民の 大きな立て写真が 村の入り口に立っていることにです",
+  "esperado": "Me sorprendió mucho ver a una intocable del pueblo con un póster enorme en la entrada del éste."
+ },
+ {
+  "entrada": "上位カーストの指導者たちが 不可触民の家を訪れ お茶を飲むなんてありえません",
+  "esperado": "Estos líderes nunca van a casa de un intocable ni toman masala chai, ni agua."
+ },
+ {
+  "entrada": "指導者たちはスニタに対し 村の集会に参加して 演説をするよう頼んでいました",
+  "esperado": "Pero le estaban pidiendo a Sunita que asistiera y expusiera sus ideas en la reunión del pueblo."
+ },
+ {
+  "entrada": "スニタは何世紀も続く インドのカースト制度を破ったのです",
+  "esperado": "Sunita había roto así condiciones de casta con siglos de antigüedad."
+ },
+ {
+  "entrada": "私はここに立っていますが マスワードからバンクーバーに来て この場に立てて 非常に誇らしく思います",
+  "esperado": "Estar ante Uds., me enorgullece encontrarme aquí, desde Mhaswad hasta Vancouver."
+ },
+ {
+  "entrada": "故郷では サリタ・ビセが— 16歳にも満たない子です—",
+  "esperado": "De nuevo en mi tierra, Sarita Bhise, ni siquiera tiene 16 años."
+ },
+ {
+  "entrada": "フィールドホッケーのインド代表を目指し 練習を重ねています",
+  "esperado": "se está preparando para representar a la India en hockey sobre césped."
+ },
+ {
+  "entrada": "彼女が出場するのは",
+  "esperado": "¿Y saben a dónde irá?"
+ },
+ {
+  "entrada": "2020年に開催される 東京オリンピックです",
+  "esperado": "Nos representará en los Juegos Olímpicos de Tokyo del 2020."
+ },
+ {
+  "entrada": "そんな彼女を この上なく誇りに思っています",
+  "esperado": "Estoy, no puedo estar más orgullosa de ella."
+ },
+ {
+  "entrada": "サリタやケーラバイ スニタのような女性は何百万といます あなたの近くにだっています",
+  "esperado": "Hay millones de mujeres como Sarita, Kerabai y Sunita que también pueden estar alrededor de Uds."
+ },
+ {
+  "entrada": "世界中にいるのです 一見 意見さえ持たない人々に 見えるかもしれません 声のない人々と思うかもしれません",
+  "esperado": "Se encuentran en cualquier parte del mundo, pero a primera vista, puede que Uds. crean que no tienen nada que decir o que no tienen nada que ofrecer."
+ },
+ {
+  "entrada": "それは大きな間違いです",
+  "esperado": "Pues están muy equivocados."
+ },
+ {
+  "entrada": "彼女たちを相手に仕事できて とても幸運です",
+  "esperado": "Soy muy afortunada de trabajar con estas mujeres."
+ },
+ {
+  "entrada": "私に自分たちの物語を語り 知恵を分けてくれています 一緒に時を過ごすことが ただただ幸運なのです",
+  "esperado": "Ellas comparten sus historias conmigo, comparten su sabiduría conmigo y yo tengo mucha suerte de estar con ellas."
+ },
+ {
+  "entrada": "20年前— とても誇りに思っていますが— 私たちはインド準備銀行を訪れ 史上初 農村部の女性のための 銀行を設立しました",
+  "esperado": "20 años atrás, estoy tan orgullosa, fuimos al Banco de la Reserva de la India y comenzamos el primer banco de mujeres rurales."
+ },
+ {
+  "entrada": "今では インド国立証券取引所に行けと 彼女たちに背中を押されています 小規模な起業を望む農村部の女性に向けた 初の基金を設立するためです",
+  "esperado": "A día de hoy, me presionan para que vaya a la Bolsa Nacional de Valores para establecer el primer fondo destinado a microempresas de las mujeres rurales."
+ },
+ {
+  "entrada": "彼女たちに押されて 私は 小口融資を女性に提供する 世界初の銀行を設立しようとしています",
+  "esperado": "Me están presionando para que abra el primer banco de financiación de mujeres de todo el mundo."
+ },
+ {
+  "entrada": "私にとっては 彼女たちの勇気が私の資本です",
+  "esperado": "Y yo digo que su coraje es mi capital."
+ },
+ {
+  "entrada": "自己認識が崩壊した糸状菌です 糸状菌ではないからです まずはこの点から説明しましょう",
+  "esperado": "Es un moho con crisis de identidad, porque no es un moho, aclarémoslo para empezar."
+ },
+ {
+  "entrada": "これはアメーバ界に属する 700 もの既知の粘菌の一つです",
+  "esperado": "Es uno de 700 mohos mucilaginosos conocidos que pertenecen al reino de las amibas."
+ },
+ {
+  "entrada": "単細胞生物であり 資源を最大化できるよう 他の細胞とくっつき 巨大なスーパーセルになります",
+  "esperado": "Es un organismo unicelular, de una célula, que se junta con otra células para formar una masa de supercélulas para maximizar sus recursos."
+ },
+ {
+  "entrada": "従って粘菌一株につき 数千ないし数百万の核を持ち その全てが細胞壁を共有し 一つの個体として活動します",
+  "esperado": "Así dentro de un moho mucilaginoso se podría encontrar miles o millones de núcleos, todos compartiendo una pared celular todos operando como una sola entidad."
+ },
+ {
+  "entrada": "自然の生態系では 森の中で腐敗した草木を 食べている粘菌が見られるでしょう また同様に 研究者の実験室 教室や芸術家のスタジオでも見られます",
+  "esperado": "En su hábitat natural, se puede encontrar al moho forrajeando en los bosques comiendo vegetación en descomposición; pero quizá también lo encuentren en laboratorios de investigación, aulas e incluso en estudios de artistas."
+ },
+ {
+  "entrada": "私が初めて粘菌を知ったのは 5 年前です",
+  "esperado": "Mi primer encuentro con el moho mucilaginoso fue hace 5 años."
+ },
+ {
+  "entrada": "微生物学者の友人が 黄色い小塊が入ったペトリ皿を渡し 持ち帰って遊んでみろと言うのです",
+  "esperado": "Un microbiólogo amigo mío me dio un plato de petri con una manchita amarilla y me mando a casa para que jugara con él."
+ },
+ {
+  "entrada": "その時教えられたのは それが暗がりと湿気を好み 好物がポリッジオーツだということだけでした",
+  "esperado": "Las únicas instrucciones que me dio, fue que le gustaba la oscuridad y la humedad y su comida favorita, la papilla de avena."
+ },
+ {
+  "entrada": "私は長年生物学 そして科学的手法を 扱ってきたアーティストなので 生きた素材には慣れっこでした",
+  "esperado": "Soy una artista que ha trabajado muchos años con la biología, con procesos científicos, así que la materia viva me es familiar."
+ },
+ {
+  "entrada": "これまで植物 細菌 コウイカ ショウジョウバエを扱ったことがあります",
+  "esperado": "He trabajado con plantas, bacterias calamares, moscas de fruta."
+ },
+ {
+  "entrada": "私達はこれら ２つの生物をヒントにして その両方を繋げ新種の ロボットを作ったのです",
+  "esperado": "Así que tomamos ambos organismos y los combinamos para crear un nuevo tipo de robot."
+ },
+ {
+  "entrada": "どんなものでしょう？",
+  "esperado": "Bien. ¿Qué aspecto tiene?"
+ },
+ {
+  "entrada": "ここに何枚か Row-botの写真があります お見せしましょう 最初に見たロボットとは 全く違っていますね",
+  "esperado": "Aquí tienen fotos del Row-bot, y como ven, no se parecen en nada a los robots que vimos al principio."
+ },
+ {
+  "entrada": "グーグルは間違っています ロボットは むしろ こんな感じです",
+  "esperado": "Google se equivoca; los robots no son como esos, sino así."
+ },
+ {
+  "entrada": "お見せしますね",
+  "esperado": "Lo sostendré en alto."
+ },
+ {
+  "entrada": "大きさが分かるでしょうし 他のロボットとは 違っていると分かるでしょう",
+  "esperado": "Nos da una idea de la escala, y no se parece en nada a los otros."
+ },
+ {
+  "entrada": "これはプラスチックで出来ています Row-botを構成しているパーツー これが何故特別なのか 見てみましょう",
+  "esperado": "Está hecho de plástico, y ahora echaremos un vistazo a los componentes de un Row-bot; qué lo hace tan especial."
+ },
+ {
+  "entrada": "Row-botは ３つのパーツから出来ていて それら３つは本当に 生物の一部のようです",
+  "esperado": "El Row-bot se compone de tres partes, y esas tres partes son realmente como las de cualquier organismo."
+ },
+ {
+  "entrada": "エネルギーを生み出す為には 胃が必要なのです",
+  "esperado": "Necesita el estómago para crear energía."
+ },
+ {
+  "entrada": "どのRow-botにも これら３つのパーツがありますが それはどんな生物も同様です では１つずつ見て行きましょう",
+  "esperado": "Cualquier Row-bot tiene estos tres componentes, y cualquier organismo tiene esos tres componentes, así que vamos a verlos uno por uno."
+ },
+ {
+  "entrada": "プラスチックで出来た 体があり それは 水面に浮かぶのです",
+  "esperado": "Tiene un cuerpo, y su cuerpo está hecho de plástico, y se sitúa encima del agua."
+ },
+ {
+  "entrada": "その側面に水かきがあります 動く手助けとなるオールです まるでマツモムシのようです",
+  "esperado": "Aquí en el lado tiene aletas, palas que le ayudan a moverse, al igual que la corixa."
+ },
+ {
+  "entrada": "体はプラスチックですが ここには柔らかい ゴム製の口がこことここにあり その口は２つです",
+  "esperado": "Tiene un cuerpo de plástico, pero tiene una boca de caucho blando aquí, y una boca aquí, tiene dos bocas."
+ },
+ {
+  "entrada": "何故口が２つあるのでしょう？",
+  "esperado": "¿Por qué tiene dos bocas?"
+ },
+ {
+  "entrada": "１つは食べ物を取り入れ もう片方は 食べ物を排出するのです",
+  "esperado": "Una es para dejar que entre la comida y la otra es para que salga la comida."
+ },
+ {
+  "entrada": "それは体です",
+  "esperado": "Ése es el cuerpo."
+ },
+ {
+  "entrada": "２つ目のパーツは 胃かもしれません",
+  "esperado": "El segundo componente sería el estómago."
+ },
+ {
+  "entrada": "ロボットにエネルギーを供給し 汚染物質を処理する必要があるので 汚染物質が中に入り 何かを行います",
+  "esperado": "Debemos introducir energía en el robot y necesitamos tratar la contaminación, así que la contaminación entra, y hará algo."
+ },
+ {
+  "entrada": "真ん中の この部分には 微生物燃料電池という電池があります",
+  "esperado": "Tiene una célula aquí en medio llamada célula de combustible microbiana."
+ },
+ {
+  "entrada": "これを置いて 燃料電池をお見せします",
+  "esperado": "Dejo esto para enseñarles la célula de combustible."
+ },
+ {
+  "entrada": "これはバッテリーを 装備する代わりとなり 従来の電力装置の 代わりとなるものです １つお見せしましょう",
+  "esperado": "Así. En vez de tener baterías, en vez de un sistema de energía convencional, tiene uno de estos."
+ },
+ {
+  "entrada": "これはロボットの胃です",
+  "esperado": "Esto es su estómago."
+ },
+ {
+  "entrada": "本当に胃の働きをします こちらの側から汚染物質という形で エネルギーを入れる事が出来るからで それが電気を生み出すのです",
+  "esperado": "Y realmente es un estómago porque puedes meter energía en este lado en forma de contaminación, y crea electricidad."
+ },
+ {
+  "entrada": "少しだけ 化学燃料電池に似ています それを学校で 見かけたかもしれないし ニュースで見たかもしれません",
+  "esperado": "Es un poco como una célula de combustible química, que igual conocen del colegio o la hayan visto en las noticias."
+ },
+ {
+  "entrada": "化学燃料電池は 水素と酸素を取り込み 反応させて 電気を生み出します",
+  "esperado": "Las células de combustible toman hidrógeno y oxígeno, y los combinan para conseguir electricidad."
+ },
+ {
+  "entrada": "技術は十分に確立されたもので アポロ宇宙計画で使われました",
+  "esperado": "Es una tecnología bien establecida; se usó en las misiones del Apollo."
+ },
+ {
+  "entrada": "40〜50年前の事です",
+  "esperado": "De eso hace unos 40 o 50 años."
+ },
+ {
+  "entrada": "それより少しだけ新しいのが",
+  "esperado": "Esto es un poco más reciente."
+ },
+ {
+  "entrada": "微生物燃料電池です",
+  "esperado": "Es una célula microbiana."
+ },
+ {
+  "entrada": "そればかりか 適切な微生物を選べば 汚染物質を処理する為に 微生物燃料電池が使えるのです",
+  "esperado": "No solo eso, sino que si se escoge el tipo adecuado de microbios, se puede usar la célula microbiana para tratar la contaminación."
+ },
+ {
+  "entrada": "別の種類の微生物を選べば 石油溶剤や原油を 食べるでしょう",
+  "esperado": "Si se usa otro tipo de microbios, se comerán el alcohol del petróleo y el petróleo crudo."
+ },
+ {
+  "entrada": "Row-botを作動させると 何が起こるか見てみましょう 水を漕ぐとどうなるか―",
+  "esperado": "Vamos a ver lo que ocurre cuando enchufamos el Row-bot, cuando rema un poco."
+ },
+ {
+  "entrada": "食べ物を取り込み 処理物を排出する為に 水中をかき分けています",
+  "esperado": "Se mueve por el agua para que la comida entre mientras que salen los productos de desecho."
+ },
+ {
+  "entrada": "ひとしきり動き終えると 止まり 口を閉じますー ゆっくりと口を閉じるのです そしてそこに留まり 食べ物を消化します",
+  "esperado": "Cuando se ha movido suficiente, se para y cierra la boca, cierra lentamente las bocas, y luego se queda parado ahí, y digiere la comida."
+ },
+ {
+  "entrada": "もちろんこれは 微生物燃料電池で 微生物を含んでいます",
+  "esperado": "Estas células microbianas, contienen microbios."
+ },
+ {
+  "entrada": "本当は出来るだけ早く 沢山のエネルギーを 微生物から出したいのですが",
+  "esperado": "Lo que queremos es mucha energía saliendo de esos microbios lo más rápido posible."
+ },
+ {
+  "entrada": "微生物に無理は利かず 毎秒ミリワット又は マイクロワットといった",
+  "esperado": "Pero no podemos forzar a los microbios, y generan una pequeña cantidad de electricidad por segundo."
+ },
+ {
+  "entrada": "ごく少量の電気しか 作り出せません",
+  "esperado": "Generan milivatios, o microvatios."
+ },
+ {
+  "entrada": "これを分かりやすく説明すると",
+  "esperado": "Vamos a poner eso en contexto."
+ },
+ {
+  "entrada": "例えばあなたのスマホは 特に新型のものでは 約１ワットが必要です",
+  "esperado": "Sus móviles, por ejemplo, uno de los modernos, si lo usan, gasta cerca de un vatio."
+ },
+ {
+  "entrada": "これでシャトルに間に合うはず",
+  "esperado": "Ahora podría llegar a la lanzadera a tiempo."
+ },
+ {
+  "entrada": "私は額の顔料を 人差し指で拭って膝をつき その指で砂に触れ 甘く匂う赤い粘土を 地面に擦りつけた",
+  "esperado": "Me quité otjize de la frente con mi dedo índice y me arrodillé luego toqué el dedo con la arena, encallándolo en la arcilla roja de olor dulce."
+ },
+ {
+  "entrada": "暗い砂漠の道を 10分ほど歩くことになる",
+  "esperado": "Era un paseo de media milla por el oscuro camino del desierto."
+ },
+ {
+  "entrada": "トランスポーターが動いてくれたから 遅れずに着くだろう",
+  "esperado": "Con el transportador funcionando, llegaría a tiempo."
+ },
+ {
+  "entrada": "体を起こし じっとしたまま 目をつぶる",
+  "esperado": "Enderezando, me detuve y cerré los ojos."
+ },
+ {
+  "entrada": "人生のすべてがいま 両肩に重くのしかかっていた",
+  "esperado": "Ahora, el peso de toda mi vida estaba presionando mis hombros."
+ },
+ {
+  "entrada": "心の中の 強く伝統に縛られた部分に 私は逆らおうとしていた 生まれて初めてのことだ",
+  "esperado": "Estaba desafiando la parte más tradicional de mí por primera vez en toda mi vida."
+ },
+ {
+  "entrada": "夜更けに出ていくから 誰にも気づかれはしない",
+  "esperado": "Me estaba yendo en la oscuridad de la noche, y ellos no tenían ni idea."
+ },
+ {
+  "entrada": "９人のきょうだいは 妹と弟を除いて 皆 私より年上だが 予想もしなかっただろう",
+  "esperado": "Mis nueve hermanos, todos mayores que yo, excepto mi hermana menor y mi hermano, nunca habían visto venir esto."
+ },
+ {
+  "entrada": "私にこんなことができるなんて 両親は露ほども想像しなかったろう",
+  "esperado": "Mis padres nunca imaginarían que haría tal cosa en un millón de años."
+ },
+ {
+  "entrada": "私が何をしたか どこへ向かっているか 皆が知る頃には 私はもう地球を離れている",
+  "esperado": "Para cuando todos se dieran cuenta de lo que había hecho y hacia dónde iba, me habría ido ya del planeta."
+ },
+ {
+  "entrada": "両親は互いになじり合うだろう 姿を消した私が もう二度と戻らないと悟って",
+  "esperado": "En mi ausencia, mis padres se gruñirían el uno al otro que yo nunca más volvería a poner un pie en su casa."
+ },
+ {
+  "entrada": "すぐそこに住んでいる ４人のおばと２人のおじは 口々に叫び 言い立てるだろう 一族の評判をどれほど私が 傷つけたことかと",
+  "esperado": "Mis cuatro tías y dos tíos que vivían en el camino gritarían y chismorrearían entre sí sobre cómo había escandalizado a toda la línea de sangre."
+ },
+ {
+  "entrada": "「進め」 と私は小声で トランスポーターに言い 足で地面を踏みつけた",
+  "esperado": "\"Vamos\", susurré suavemente al transportador, pateando mi pie."
+ },
+ {
+  "entrada": "足首の細い金属の輪が うるさく鳴ったけれど 私はもう一度 地面を踏みつけた",
+  "esperado": "Los delgados anillos de metal alrededor de cada tobillo tintineaban ruidosamente, pero volví a patear mi pie."
+ },
+ {
+  "entrada": "ともかくも始動したトランスポーターには 手を触れないのが一番だ",
+  "esperado": "Una vez encendido, el transportador funcionó mejor cuando no lo toqué."
+ },
+ {
+  "entrada": "「進め」 と もう一度 額に汗が浮かぶ",
+  "esperado": "\"Vamos\", dije de nuevo, el sudor se concentraba en mi frente."
+ },
+ {
+  "entrada": "それでも前進しないので フォース・フィールドに載っている ２つの大きなスーツケースを押してみる",
+  "esperado": "Al no moverse nada, pensé dar un empujón a dos maletas grandes que estaban sobre el campo de fuerza."
+ },
+ {
+  "entrada": "荷物は滑らかに進み 私はほっとため息をつく",
+  "esperado": "Se movieron suavemente y suspiré aliviada."
+ },
+ {
+  "entrada": "少しは運が見方しているみたいだ",
+  "esperado": "Al menos algo de suerte estaba de mi lado."
+ },
+ {
+  "entrada": "この小説の舞台は 遠い未来のアフリカ ヒンバ族のビンティは 数学の天才です",
+  "esperado": "Y en una futura lejana parte de África, Binti es una genio matemática del grupo étnico Himba."
+ },
+ {
+  "entrada": "彼女は遠い惑星の大学に 入学を認められ 旅立つ決心をしました",
+  "esperado": "Ella había sido aceptada en una universidad en otro planeta, y ella decidió ir."
+ },
+ {
+  "entrada": "民族の血を体内に抱え 民族の教えや 流儀や 土までもが 皮膚に染みついたまま ビンティは地球を離れます",
+  "esperado": "Llevando la sangre de su gente en sus venas, adornada con las enseñanzas, formas, incluso con la tierra en su propia piel, Binti deja la Tierra."
+ },
+ {
+  "entrada": "彼女は物語の進行とともに 「別の何か」ではなく 「より多く」になります",
+  "esperado": "A medida que avanza la historia, ella no se vuelve otra, sino más."
+ },
+ {
+  "entrada": "古典的SFとアフロフューチャリズムの 違いを説明するには タコにたとえるのが一番です",
+  "esperado": "Puedo explicar mejor la diferencia entre la ciencia ficción clásica y el afrofuturismo si utilizo la analogía del pulpo."
+ },
+ {
+  "entrada": "人間と同じように タコは地球上で 最も知能の発達した生物の１つです",
+  "esperado": "Como los humanos, los pulpos son unas de las criaturas más inteligentes del planeta."
+ },
+ {
+  "entrada": "しかし タコの知能は 別の系統から進化したもので ヒトの進化の道筋からは遠く 土台となるものが異なります",
+  "esperado": "Pero la inteligencia del pulpo evolucionó a partir de una línea evolutiva diferente, a la de los seres humanos, así que la base es diferente."
+ },
+ {
+  "entrada": "SFのさまざまな形式についても 同じことが言えます",
+  "esperado": "Lo mismo se puede decir sobre las bases de las diversas formas de ciencia ficción."
+ },
+ {
+  "entrada": "多くのSFが想像するのは テクノロジーや社会 社会問題のこと 地球から遠く離れた場所や 地球でのこと",
+  "esperado": "Gran parte de la ciencia ficción especula sobre tecnologías, sociedades, asuntos sociales, que hay más allá de nuestro planeta, y que hay dentro de nuestro planeta."
+ },
+ {
+  "entrada": "そして SFが最も優れた 効果的な 表現形式となるのは 政治の分野です",
+  "esperado": "La ciencia ficción es una de las mejores y más efectivas formas de escritura política."
+ },
+ {
+  "entrada": "それでも すべてのSFが 同じ祖先を持つわけではなく 西洋にルーツがあり 中心になるのは白人男性という そんなSFばかりではありません",
+  "esperado": "Aún así, no toda la ciencia ficción tiene el mismo linaje ancestral, esa línea es ciencia ficción occidental, que es principalmente blanca y masculina."
+ },
+ {
+  "entrada": "では ナイジェリア系アメリカ人が SFを書いたらどうなるか？",
+  "esperado": "Y, ¿qué pasa si una nigeriana- estadounidense escribiera ciencia ficción?"
+ },
+ {
+  "entrada": "大人になる過程で 私はあまりSFを読みませんでした",
+  "esperado": "Al crecer, no leí mucha ciencia ficción."
+ },
+ {
+  "entrada": "どうにもなじめなかったのは 外国人嫌悪や植民地支配や 外来者を異質と見なす物語です",
+  "esperado": "No podía relacionarme con estas historias preocupada por la xenofobia, la colonización y viendo extraterrestres como otros."
+ },
+ {
+  "entrada": "私に似たところのある登場人物も そこには見当たりませんでした",
+  "esperado": "Y no veía ningún reflejo de alguien que se pareciera a mí en esas narraciones."
+ },
+ {
+  "entrada": "「ビンティ」３部作では 異星人から教育を受けるために ビンティは地球を去ります",
+  "esperado": "En la trilogía de novela \"Binti\", Binti deja el planeta para buscar educación de los extraterrestres."
+ },
+ {
+  "entrada": "私の小説の源流は 古典的なSFとは違い アフリカの祖先です",
+  "esperado": "Mi ciencia ficción tenía antepasados ​​diferentes, africanos."
+ },
+ {
+  "entrada": "私はナイジェリア系アメリカ人で",
+  "esperado": "Así que soy nigeriana-estadounidense."
+ },
+ {
+  "entrada": "ナイジェリア人移民の 両親のもとに生まれ アメリカで育ちました 古典的SFが生まれた場所の１つです",
+  "esperado": "Nací de padres inmigrantes de Nigeria y me crié en EE.UU., uno de los lugares de nacimiento de la ciencia ficción clásica."
+ },
+ {
+  "entrada": "しかし 私にSFを書くように導いたのは 私に流れるナイジェリア人の血です",
+  "esperado": "Pero fue mi herencia nigeriana lo que me llevó a escribir ciencia ficción."
+ },
+ {
+  "entrada": "私は 紛争後の典型的な状況において 重要な三つの要素を提案したいと思います",
+  "esperado": "Y quiero sugerir que en la situación post-conflicto típica tres cosas son críticas."
+ },
+ {
+  "entrada": "まずは仕事です",
+  "esperado": "Una es el empleo."
+ },
+ {
+  "entrada": "次に 基礎的サービスの向上です 特に 紛争中に最悪となる医療サービスの向上です",
+  "esperado": "Otra es el mejoramiento de los servicios básicos, especialmente la salud, que es un desastre durante los conflictos."
+ },
+ {
+  "entrada": "仕事 医療 そしてクリーンな政府です",
+  "esperado": "Así que es empleo, salud y un gobierno limpio."
+ },
+ {
+  "entrada": "これが三つの決定的な優先事項です",
+  "esperado": "Esas son las tres prioridades críticas."
+ },
+ {
+  "entrada": "そしてなぜ仕事は重要なのでしょうか",
+  "esperado": "¿Y por qué es tan importante el empleo?"
+ },
+ {
+  "entrada": "誰のための仕事でしょうか それは若者のためです",
+  "esperado": "¿Empleo para quién? Especialmente empleo para hombres jóvenes."
+ },
+ {
+  "entrada": "理由は 他に何もすることがないからです",
+  "esperado": "¿Y por qué se molestan? Porque no tienen nada que hacer."
+ },
+ {
+  "entrada": "ですから ふつうの若者に対して いち早く 仕事を生み出すプロセスが必要なのです",
+  "esperado": "Así que necesitamos un proceso de generación de empleos, para el común de los jóvenes, que sea rápido."
+ },
+ {
+  "entrada": "これは困難です",
+  "esperado": "Ahora, eso es difícil."
+ },
+ {
+  "entrada": "これはよくありません",
+  "esperado": "Esa no es una buena idea."
+ },
+ {
+  "entrada": "実際には 公務員を増やすことで 長期的な弊害をつくりだします",
+  "esperado": "De hecho, estás contruyendo un pasivo a largo plazo si inflas el servicio civil."
+ },
+ {
+  "entrada": "しかし 民間部門を成長させるのも難しいです なぜなら国際貿易に開かれている経済活動は 紛争後においては 競争力が弱いからです",
+  "esperado": "Pero conseguir que el sector privado se expanda también es difícil. Porque cualquier actividad abierta al comercio internacional no va a ser competitiva en una situación post-conflicto."
+ },
+ {
+  "entrada": "建設部門は 復興において 不可欠な役割を担います",
+  "esperado": "El sector construcción tiene un rol vital, obviamente, en la reconstrucción."
+ },
+ {
+  "entrada": "しかし 一般的に この部門は紛争中になくなってしまいます",
+  "esperado": "Pero típicamente ese sector se atrofia durante el conflicto."
+ },
+ {
+  "entrada": "紛争中は破壊ばかりのため",
+  "esperado": "Durante el conflicto la gente destruye."
+ },
+ {
+  "entrada": "建設の仕事はどこにもなく 建設部門は縮小してしまいます",
+  "esperado": "No se realizan construcciones, así que el sector se paraliza."
+ },
+ {
+  "entrada": "一度縮小した建設部門を 再び成長させるにも 多くの障害がつきまといます",
+  "esperado": "Y luego cuando tratas de expandirlo, porque se ha paralizado, encuentras muchos cuellos de botella."
+ },
+ {
+  "entrada": "通常 物価が高騰し それが政治家の不正を生み 利益が搾取されてしまいます 仕事は生み出されません",
+  "esperado": "Básicamente, los precios se disparan y los políticos corruptos luego se aprovechan de las rentas del sector. Pero no se genera ningún empleo."
+ },
+ {
+  "entrada": "したがって 建設部門を拡大するために優先される政策は 障害を取り除くことです",
+  "esperado": "Así que la prioridad política es romper los cuellos de botella en la expansión del sector construcción."
+ },
+ {
+  "entrada": "多くの労働力を使って インフラの整備を成功させるには 何が必要か考えてみてください",
+  "esperado": "Sólo piensa en lo que debes hacer exitosamente para construir una estructura, utilizando mucha mano de obra."
+ },
+ {
+  "entrada": "第一に 土地へのアクセスが必要です",
+  "esperado": "Primero necesitas acceso a la tierra."
+ },
+ {
+  "entrada": "しばしば 法制度が崩壊しているので 土地へのアクセスすらできないこともあります",
+  "esperado": "Generalmente el sistema legal no funciona así que ni siquiera puedes tener acceso a la tierra."
+ },
+ {
+  "entrada": "紛争後に必要なのは 国境なき医師団だけではありません 技術の習得のためには 国境なきレンガ職人が必要なのです",
+  "esperado": "En situaciones post-conflicto no sólo necesitamos doctores sin fronteras, necesitamos albañiles sin fronteras, para reconstruir las destrezas."
+ },
+ {
+  "entrada": "企業も必要です 企業は消えてしまいました",
+  "esperado": "Necesitamos empresas. Las empresas se han ido."
+ },
+ {
+  "entrada": "したがって 地元企業の成長を促す必要があります",
+  "esperado": "Así que necesitamos estimular el crecimiento de empresas locales."
+ },
+ {
+  "entrada": "以上のことができれば 仕事が得られるばかりでなく 公共インフラの改善や 公共インフラの再生ができます",
+  "esperado": "Si lo hacemos, no sólo obtenemos empleos, sino también mejoras en la infraestructura pública, la restauración de la infraestructura pública."
+ },
+ {
+  "entrada": "話を仕事から第二の目標である 基礎的社会サービスの改善に移しましょう",
+  "esperado": "Permítanme pasar del empleo al segundo objetivo, que es mejorar los servicios sociales básicos."
+ },
+ {
+  "entrada": "今まで 資金提供者のコミュニティは 紛争後の基礎的サービスの 提供方法について 統合失調症のように意見が分かれていました",
+  "esperado": "A la fecha, ha habido una especie de esquizofrenia en la comunidad de donantes, con respecto a cómo construir servicios básicos en sectores post-conflicto."
+ },
+ {
+  "entrada": "一方では 口先だけで 1950年代のスカンジナビアをイメージした 効果的な国家をつくるというアイデアを支持しました",
+  "esperado": "Por una parte se aparenta y se dice estar de acuerdo con la idea de reconstruir un Estado efectivo a la imagen de Escandinavia en los años 1950s."
+ },
+ {
+  "entrada": "これこれのサービスを提供するために あれやこれの省をつくろう といった次第に",
+  "esperado": "Desarrollemos ministerios de esto, aquello y lo otro, que presten estos servicios."
+ },
+ {
+  "entrada": "いずれのアプローチも理にかなっていません",
+  "esperado": "Ninguno de estos enfoques es sensato."
+ },
+ {
+  "entrada": "私が提案するのは 独立サービス機関と呼ぶものです",
+  "esperado": "Lo que yo sugeriría es lo que denomino Autoridades de Servicio Independientes."
+ },
+ {
+  "entrada": "それは独占的な系列省庁の機能を三つに分けるものです",
+  "esperado": "Es dividir las funciones de un ministerio monopólico en tres."
+ },
+ {
+  "entrada": "したがって NGOは政府システムから独立するのではなく むしろ 政府システムの一部になるのです",
+  "esperado": "Así que las ONGs se hacen parte de un sistema de gobierno público, en vez de ser independientes de él."
+ },
+ {
+  "entrada": "こうする利点の一つは 首尾一貫してお金を配分できることです",
+  "esperado": "Una ventaja es que se puede asignar dinero de manera coherente."
+ },
+ {
+  "entrada": "もう一つの利点は NGOの責任を明らかにできることです",
+  "esperado": "Otra es, que se puede hacer responsables a las ONGs."
+ },
+ {
+  "entrada": "ヤードスティック競争によって 資源の配分をめぐり NGO間で 競争させることもできます",
+  "esperado": "Se puede medir comparativamente la competencia. Así que deben competir entre ellas por los recursos."
+ },
+ {
+  "entrada": "オックスファムのような優れたNGOは このアイデアを支持しています",
+  "esperado": "Las buenas ONGs, como Oxfam, se entusiasman con esta idea."
+ },
+ {
+  "entrada": "彼らは規律を保ち 責任を持とうとしています",
+  "esperado": "Quieren tener la disciplina y la responsabilidad."
+ }
+]

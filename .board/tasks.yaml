@@ -54,12 +54,17 @@ tasks:
         status: hecho
         notes: "06-12-2026. Todo desde modelos: la Action ejecuta la prueba de cada proyecto con su código y su base de datos (datos privados: frases de alumnos, libros de pago) y solo publica la nota; las vigías de hellotalk y grimorio se apagan cuando la central funcione. hellotalk: corrector (100 frases del profesor) y explicador (contra las explicaciones investigadas, con juez). Grimorio: una lista para sus 4 usos, medida con el plan táctico. Japonés→español: tarea en el vigía + origen en el buzón; ani-web aparte en su tablero."
       - title: "Vigía diario con presupuesto por proveedor y estado guardado"
-        status: pendiente
+        status: hecho
+        notes: "Cron diario 06:11 UTC. presupuesto (openrouter 30, groq 200, gemini 18) + cupo por tarea; lo medido en resultados/cache.json (se sube); los comandos retoman a trozos. Catálogo de Gemini añadido."
       - title: "Japonés→español: casos TED2020 ja-es y origen en el buzón"
-        status: pendiente
+        status: hecho
+        notes: "validacion/traduccion-ja-es.json (200 frases, 5 charlas) y tarea traduccion-ja-es. Buzón de hellotalk con origen en/ja (push f4616eb). ani-web: tarea aparte en su tablero para detectar y bajar subtítulos japoneses y mandar el origen."
       - title: "Apagar las vigías de hellotalk y grimorio cuando la central funcione"
         status: pendiente
+        notes: "Cuando elegidos.json tenga hellotalk-corrector y grimorio-ia: quitar el schedule de hellotalk vigia.yml y grimorio vigia-tacticas.yml."
       - title: "Tareas en proyectos.json y sus pruebas"
-        status: pendiente
+        status: hecho
+        notes: "hellotalk-corrector, hellotalk-explicador (comando scripts/medir.mjs), traduccion-lotes, traduccion-ja-es (TED), grimorio-ia (comando scripts/medir-tacticas.mjs). preparar.py descarga los repos con PROYECTOS_TOKEN. Faltan secretos (GUIA.md)."
       - title: "Cada proyecto lee su lista de elegidos.json"
-        status: pendiente
+        status: en_curso
+        notes: "hellotalk hecho (corrector, explicador, buzón; push f4616eb). Grimorio: src/lib/ia.js y scripts/medir-tacticas.mjs en la rama local vigia-central (worktree ../grimorio-vigia), sin commit: falta que el usuario dé el visto bueno para commit/push a master."

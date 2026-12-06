@@ -78,6 +78,23 @@ def catalogo_groq():
     return out
 
 
+def catalogo_gemini():
+    """Los modelos de Gemini que contestan con esta clave (todos van por el cupo gratis de la clave)."""
+    llave = os.environ.get("GEMINI_API_KEY")
+    if not llave:
+        return []
+    out = []
+    for m in get_json("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {"x-goog-api-key": llave})["models"]:
+        id_ = m["name"].removeprefix("models/")
+        if "generateContent" not in (m.get("supportedGenerationMethods") or []):
+            continue
+        i = id_.lower()
+        salida = ["image"] if ("image" in i or "imagen" in i) else ["audio"] if "tts" in i else ["text"]
+        out.append({"id": id_, "proveedor": "gemini", "contexto": m.get("inputTokenLimit") or 0, "creado": 0,
+                    "razona": bool(m.get("thinking")), "entrada": ["text", "image", "audio"], "salida": salida})
+    return out
+
+
 def parametros_b(id_):
     """Tamaño en miles de millones, sacado del nombre (120b, a55b → total 550b)."""
     nums = [float(x) for x in re.findall(r"(?<![\w.])(\d+(?:\.\d+)?)b\b", id_.lower())]
@@ -110,10 +127,14 @@ def puntuar(modelos, perfil, ahora=None):
 
 
 def compatible(m):
-    """Solo ids que los proyectos sabrán enrutar: «:free» → OpenRouter, con barra → Groq."""
+    """Solo ids que los proyectos sabrán enrutar: «:free» → OpenRouter, con barra → Groq, sin barra → Gemini."""
     if m["id"].startswith("~"):  # alias móviles de OpenRouter, duplican a un modelo concreto
         return False
-    return m["id"].endswith(":free") if m["proveedor"] == "openrouter" else "/" in m["id"]
+    if m["proveedor"] == "openrouter":
+        return m["id"].endswith(":free")
+    if m["proveedor"] == "gemini":
+        return "/" not in m["id"] and not m["id"].endswith(":free")
+    return "/" in m["id"]
 
 
 def apto(m, tarea):
@@ -122,6 +143,8 @@ def apto(m, tarea):
     if not (compatible(m) and set(ent) <= set(m["entrada"]) and set(sal) <= set(m["salida"])):
         return False
     if NO_VALEN.search(m["id"]) or any(e.lower() in m["id"].lower() for e in tarea.get("excluir", [])):
+        return False
+    if tarea.get("proveedores") and m["proveedor"] not in tarea["proveedores"]:
         return False
     return "text" not in ent or m["contexto"] >= tarea.get("contexto_minimo", 8000)
 
@@ -147,9 +170,18 @@ def carpeta_validacion(cfg, base, tarea):
     return AQUI if cfg.get("tipo") == "texto_referencia" else Path(base) / tarea["proyecto"]
 
 
-def elegir_validado(catalogo, tarea, base, clave, llamar=validar.llamar_modelo):
+def cupo_de_tarea(cupo, tarea, gastado):
+    """Lo que esta tarea puede gastar ahora: lo que queda hoy, sin pasar de su tope (`cupo` de la tarea)."""
+    if cupo is None:
+        return None
+    tope = tarea.get("cupo") or {}
+    return {p: max(0, min(n, tope[p] - gastado.get(p, 0)) if p in tope else n) for p, n in cupo.items()}
+
+
+def elegir_validado(catalogo, tarea, base, clave, llamar=validar.llamar_modelo, cupo=None):
     """Candidatos (fijos + mejores del ranking), probados con la prueba DE ESA tarea.
-    Devuelve (top, filas_informe). Solo cuentan los aprobados, ordenados por su nota."""
+    Devuelve (top, filas_informe). Solo cuentan los aprobados, ordenados por su nota.
+    `cupo` ({"groq": 40, …}) es lo que queda hoy y se va descontando; None = sin límite."""
     cfg = tarea["validacion"]
     carpeta = carpeta_validacion(cfg, base, tarea)
     cand = tarea.get("candidatos", {})
@@ -159,9 +191,14 @@ def elegir_validado(catalogo, tarea, base, clave, llamar=validar.llamar_modelo):
     for m in puntuar(aptos, tarea.get("perfil", "general")):  # por id: un fijo y el del ranking son dicts distintos
         if m["id"] not in {x["id"] for x in todos} and len(todos) < cand.get("max_evaluar", 6):
             todos.append(m)
-    filas, buenos = [], []
+    filas, buenos, gastado = [], [], {}
     for m in todos:
-        r = validar.validar(clave, cfg, m["id"], m["proveedor"], carpeta, llamar=llamar)
+        r = validar.validar(clave, cfg, m["id"], m["proveedor"], carpeta, llamar=llamar,
+                            cupo=cupo_de_tarea(cupo, tarea, gastado), cache_dias=tarea.get("remedir_dias", 7))
+        for p, n in (r.get("gastadas") or {}).items():
+            gastado[p] = gastado.get(p, 0) + n
+            if cupo is not None:
+                cupo[p] = max(0, cupo.get(p, 0) - n)
         filas.append((m, r))
         if r.get("aprobado"):
             buenos.append((r["puntuacion"], m.get("puntos", 0), m, r))
@@ -195,6 +232,7 @@ def main(argv=None):
     ap.add_argument("--tarea", help="ejecutar solo esta tarea (id de proyectos.json)")
     ap.add_argument("--base", default=str(RAIZ), help="carpeta con los proyectos (para pruebas de tipo comando)")
     ap.add_argument("--elegidos", default=str(ELEGIDOS), help="dónde se publica la lista")
+    ap.add_argument("--sin-limite", action="store_true", help="ignora el presupuesto de proyectos.json (a mano)")
     a = ap.parse_args(argv)
     cfg = json.loads((AQUI / "proyectos.json").read_text(encoding="utf-8"))
     ruta_eleg = Path(a.elegidos)
@@ -206,7 +244,7 @@ def main(argv=None):
         cat = json.loads(Path(a.offline).read_text(encoding="utf-8"))
     else:
         cat = []
-        for f in (catalogo_openrouter, catalogo_groq):
+        for f in (catalogo_openrouter, catalogo_groq, catalogo_gemini):
             try:
                 cat += f()
             except Exception as e:  # un proveedor caído no debe parar el vigía
@@ -216,7 +254,11 @@ def main(argv=None):
             if a.correo:
                 mandar_correo("Vigía de modelos: sin catálogo", "\n".join(avisos) or "Sin catálogo de modelos.")
             return 1
-    informe = [f"# Informe del vigía · {hoy}", f"{len(cat)} modelos gratuitos vistos.\n", *avisos]
+    cupo = None if a.sin_limite else dict(cfg.get("presupuesto") or {})
+    vistos = {p: sum(1 for m in cat if m["proveedor"] == p) for p in ("openrouter", "groq", "gemini")}
+    informe = [f"# Informe del vigía · {hoy}",
+               f"{len(cat)} modelos gratuitos vistos ({', '.join(f'{p} {n}' for p, n in vistos.items())}).",
+               f"Presupuesto de hoy: {', '.join(f'{p} {n}' for p, n in cupo.items()) if cupo else 'sin límite'}.\n", *avisos]
     cambios = []
     vigentes = {m["id"] for m in cat}
     for t in cfg["tareas"]:
@@ -238,13 +280,21 @@ def main(argv=None):
             informe.append("- solo informe: la tarea no tiene prueba, así que no se publica nada")
             continue
         if not validar.disponible(v, carpeta_validacion(v, a.base, t)):
-            informe.append(f"- ⚠ no se puede probar (falta {v.get('casos') or 'el comando'}): no publico nada")
+            falta = v.get("casos") or (f"{t['proyecto']}/{v['requiere']}" if v.get("requiere") else "el comando")
+            informe.append(f"- ⚠ no se puede probar (falta {falta}): no publico nada")
             continue
-        top, filas = elegir_validado(cat, t, a.base, t["id"])
+        top, filas = elegir_validado(cat, t, a.base, t["id"], cupo=cupo)
         for m, r in filas:
-            estado = "✔" if r.get("aprobado") else ("✘ " + r["error"] if "error" in r else "✘")
+            if r.get("sin_cupo"):
+                estado = "· sin cupo hoy"
+            elif not r.get("completo", True):
+                estado = f"… midiendo {r.get('progreso', '')}" + (f" ({r['error']})" if r.get("error") else "")
+            else:
+                estado = "✔" if r.get("aprobado") else ("✘ " + r["error"] if r.get("error") else "✘")
             extra = f" · {r['segundos_lote']} s/lote" if "segundos_lote" in r else ""
-            informe.append(f"  · probado `{m['id']}`: {r.get('puntuacion', 0):.3f}{extra} {estado}")
+            extra += f" · {', '.join(f'{k} {v}' for k, v in r['detalle'].items() if v)}" if isinstance(r.get("detalle"), dict) else ""
+            extra += " · (guardado)" if r.get("de_cache") else ""
+            informe.append(f"  · `{m['id']}`: {r.get('puntuacion', 0):.3f}{extra} {estado}")
         minimo = t.get("min_publicar", 3)
         if len(top) < minimo:
             informe.append(f"- ⚠ solo {len(top)} aprobados (hacen falta {minimo}): se queda la lista anterior"
@@ -259,6 +309,8 @@ def main(argv=None):
                                        "notas": {m["id"]: r["puntuacion"] for m, r in top}}
     if cambios:
         informe.append("\n## Cambios\n" + "\n".join(f"- {c}" for c in cambios))
+    if cupo is not None:
+        informe.append(f"\nQueda del presupuesto: {', '.join(f'{p} {n}' for p, n in cupo.items())}.")
     if a.publicar:
         elegidos["_leeme"] = ("Modelos elegidos por el vigía de dhexen/modelos. Por tarea, «modelos» va en orden: "
                               "titular y reservas. Si una tarea no consigue 3 aprobados, se queda su lista anterior.")

@@ -1,4 +1,4 @@
-import json, os, subprocess, sys, tempfile, time, unittest
+import json, os, subprocess, sys, tempfile, time, unittest, unittest.mock
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import vigia, validar
@@ -160,3 +160,84 @@ class TestLento(unittest.TestCase):
             r = validar.evaluar_texto(cfg, "m", "groq", d, lento)
             self.assertEqual(r["similitud"], 1.0)
             self.assertFalse(r["aprobado"])  # traduce perfecto pero tarda demasiado
+
+
+class TestPresupuesto(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.orig = validar.RUTA_CACHE
+        validar.RUTA_CACHE = Path(self.d.name) / "cache.json"  # nunca tocar la caché real
+
+    def tearDown(self):
+        validar.RUTA_CACHE = self.orig
+        self.d.cleanup()
+
+    def test_texto_sin_cupo_no_gasta_ni_guarda(self):
+        (Path(self.d.name) / "c.json").write_text(json.dumps([{"entrada": "a", "esperado": "a"}] * 5))
+        cfg = {"tipo": "texto_referencia", "casos": "c.json", "lote": 2}  # 3 peticiones
+        llamado = []
+        r = validar.validar("t", cfg, "m", "groq", self.d.name, llamar=lambda *a: llamado.append(1) or "", cupo={"groq": 2})
+        self.assertTrue(r.get("sin_cupo")); self.assertEqual(llamado, [])
+        self.assertFalse(validar.RUTA_CACHE.exists())
+
+    def test_comando_a_medias_no_se_guarda_y_descuenta(self):
+        salida = {"puntuacion": 0.5, "aprobado": False, "completo": False, "progreso": "40/100", "gastadas": {"groq": 40}}
+        cfg = {"tipo": "comando", "comando": [sys.executable, "-c",
+               "import os,json;print('frase de alumno que no debe salir');print(json.dumps(%r) if os.environ['VIGIA_CUPO_GROQ']=='40' else '{}')" % salida]}
+        r = validar.validar("t", cfg, "m", "groq", self.d.name, cupo={"groq": 40})
+        self.assertFalse(r["completo"]); self.assertEqual(r["gastadas"], {"groq": 40}); self.assertEqual(r["progreso"], "40/100")
+        self.assertNotIn("alumno", json.dumps(r))
+        self.assertFalse(validar.RUTA_CACHE.exists())
+
+    def test_comando_que_falla_no_ensena_su_salida(self):
+        cfg = {"tipo": "comando", "comando": [sys.executable, "-c", "print('dato privado'); raise SystemExit(3)"]}
+        r = validar.validar("t", cfg, "m", "groq", self.d.name, cupo={"groq": 5})
+        self.assertIn("código 3", r["error"]); self.assertNotIn("privado", r["error"])
+
+    def test_tope_por_tarea(self):
+        self.assertEqual(vigia.cupo_de_tarea({"groq": 100, "openrouter": 30}, {"cupo": {"openrouter": 20}}, {"openrouter": 15}),
+                         {"groq": 100, "openrouter": 5})
+        self.assertIsNone(vigia.cupo_de_tarea(None, {}, {}))
+
+    def test_gemini_enrutable_y_filtro_de_proveedor(self):
+        g = m("gemini-3.5-flash", "gemini")
+        self.assertTrue(vigia.compatible(g))
+        self.assertFalse(vigia.apto(m("openai/gpt-oss-120b", "groq"), {"proveedores": ["gemini"]}))
+        self.assertTrue(vigia.apto(g, {"proveedores": ["gemini"]}))
+
+
+import preparar
+
+
+class TestProyectosJson(unittest.TestCase):
+    """La configuración real: cada tarea con prueba se puede lanzar y no se pasa del presupuesto."""
+
+    def setUp(self):
+        self.cfg = json.loads((Path(vigia.__file__).parent / "proyectos.json").read_text(encoding="utf-8"))
+
+    def test_comandos_tienen_repo_y_casos_existen(self):
+        for t in self.cfg["tareas"]:
+            v = t.get("validacion") or {}
+            if v.get("tipo") == "comando":
+                self.assertIn(t["proyecto"], self.cfg["repos"], t["id"])
+                self.assertTrue(any("{modelo}" in a for a in v["comando"]), t["id"])
+            elif v.get("tipo") == "texto_referencia":
+                self.assertTrue((vigia.AQUI / v["casos"]).exists(), t["id"])
+
+    def test_topes_de_tarea_caben_en_el_presupuesto(self):
+        pres = self.cfg["presupuesto"]
+        for t in self.cfg["tareas"]:
+            for p, n in (t.get("cupo") or {}).items():
+                self.assertLessEqual(n, pres[p], f"{t['id']} {p}")
+
+    def test_preparar_solo_descarga_lo_que_hace_falta(self):
+        self.assertEqual(preparar.necesarios(self.cfg), ["dhexen__hellotalk", "dhexen__grimorio-del-master"])
+        self.assertEqual(preparar.necesarios(self.cfg, "traduccion-ja-es"), [])
+        self.assertEqual(preparar.necesarios(self.cfg, "grimorio-ia"), ["dhexen__grimorio-del-master"])
+
+    def test_preparar_sin_token_no_descarga(self):
+        with tempfile.TemporaryDirectory() as d:
+            env = {k: v for k, v in os.environ.items() if k != "PROYECTOS_TOKEN"}
+            with unittest.mock.patch.dict(os.environ, env, clear=True):
+                self.assertEqual(preparar.main(["--base", d]), 0)
+            self.assertEqual(list(Path(d).iterdir()), [])

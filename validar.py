@@ -2,9 +2,11 @@
 
 Dos tipos (campo `validacion.tipo` en proyectos.json):
 
-- `comando`: el proyecto ya tiene su propio banco de pruebas (p. ej. `npm run muestra` en hellotalk).
-  Se ejecuta en la carpeta del proyecto sustituyendo `{modelo}` y `{proveedor}`; la ÚLTIMA línea de
-  stdout debe ser JSON: {"puntuacion": 0..1, "aprobado": true|false}.
+- `comando`: la prueba la hace el propio proyecto (p. ej. `npm run medir` en hellotalk), con su código y
+  sus datos, que pueden ser privados. Se ejecuta en la carpeta del proyecto sustituyendo `{modelo}` y
+  `{proveedor}`, con VIGIA_CUPO_<PROVEEDOR> = lo que puede gastar hoy; la ÚLTIMA línea de stdout es JSON:
+  {"puntuacion": 0..1, "aprobado": bool, "completo": bool, "progreso": "37/100", "gastadas": {"groq": 12}}.
+  Si no ha terminado (completo=false) se sigue otro día: el proyecto guarda por dónde va.
 - `texto_referencia`: texto largo origen + traducción/corrección buena. Se parte en lotes, se pide
   el resultado con formato `n|texto` y se mide cobertura (¿vuelven todas las líneas?), similitud
   y coincidencia exacta frente a la referencia. Aprobado = cobertura 100 %, similitud >= minimo y,
@@ -13,9 +15,10 @@ Dos tipos (campo `validacion.tipo` en proyectos.json):
   Dos traducciones buenas no coinciden letra a letra: una traducción cuidada da ~0,77 de similitud
   frente a la referencia TED (medido el 06-12-2026), así que el mínimo tiene que ir por debajo.
 
-Los resultados se guardan en resultados/cache.json para no gastar cupo gratuito en cada ejecución.
+Los resultados se guardan en resultados/cache.json (la Action lo sube al repo) y valen `remedir_dias`
+(por tarea): mientras tanto no se gasta nada en ese modelo.
 """
-import difflib, hashlib, json, os, re, subprocess, time, urllib.request
+import difflib, hashlib, json, math, os, re, subprocess, time, urllib.request
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -83,38 +86,85 @@ def evaluar_texto(cfg, modelo, proveedor, base, llamar=llamar_modelo):
     return r
 
 
-def evaluar_comando(cfg, modelo, proveedor, base):
+def entorno_comando(cfg, cupo):
+    """El entorno del comando: el de la Action, más los renombres de la tarea (`env`: {"DB_URL": "GRIMORIO_DB_URL"})
+    y lo que puede gastar de cada proveedor (VIGIA_CUPO_GROQ=…)."""
+    env = dict(os.environ)
+    for destino, origen in (cfg.get("env") or {}).items():
+        if os.environ.get(origen):
+            env[destino] = os.environ[origen]
+    for prov, n in (cupo or {}).items():
+        env[f"VIGIA_CUPO_{prov.upper()}"] = str(max(0, int(n)))
+    return env
+
+
+def evaluar_comando(cfg, modelo, proveedor, base, cupo=None):
+    """Ejecuta la prueba del propio proyecto. Su ÚLTIMA línea de stdout es JSON:
+    {"puntuacion": 0..1, "aprobado": bool, "completo": bool, "progreso": "37/100", "gastadas": {"groq": 12}, ...}.
+    Ojo: los registros de la Action son públicos. De la salida del comando no se enseña nada salvo esa línea,
+    y si falla, solo el código y el final de su última línea de error."""
     cmd = [a.replace("{modelo}", modelo).replace("{proveedor}", proveedor).replace("{aqui}", str(AQUI)) for a in cfg["comando"]]
-    p = subprocess.run(cmd, cwd=base, capture_output=True, text=True, timeout=cfg.get("timeout", 1800))
-    if p.returncode != 0:
-        raise RuntimeError(f"comando falló ({p.returncode}): {p.stderr.strip()[-200:]}")
-    r = json.loads(p.stdout.strip().splitlines()[-1])
-    return {"puntuacion": float(r["puntuacion"]), "aprobado": bool(r["aprobado"])}
+    p = subprocess.run(cmd, cwd=base, capture_output=True, text=True, timeout=cfg.get("timeout", 3600),
+                       env=entorno_comando(cfg, cupo), encoding="utf-8", errors="replace")
+    lineas = p.stdout.strip().splitlines()
+    try:
+        r = json.loads(lineas[-1])
+    except (IndexError, ValueError):
+        ultima = (p.stderr.strip().splitlines() or [""])[-1]
+        raise RuntimeError(f"comando sin nota (código {p.returncode}): {ultima[-120:]}")
+    out = {"puntuacion": float(r.get("puntuacion", 0)), "aprobado": bool(r.get("aprobado")),
+           "completo": bool(r.get("completo", True)), "gastadas": r.get("gastadas") or {}}
+    for k in ("progreso", "detalle", "error"):
+        if r.get(k) is not None:
+            out[k] = r[k]
+    return out
 
 
 def disponible(cfg, base):
-    """¿Se puede validar ahora? (fichero de casos presente / comando declarado)"""
+    """¿Se puede validar ahora? (casos presentes / comando declarado y, si se pide, su fichero en el proyecto)"""
     if cfg.get("tipo") == "texto_referencia":
         return (Path(base) / cfg["casos"]).exists()
-    return cfg.get("tipo") == "comando" and bool(cfg.get("comando"))
+    if cfg.get("tipo") != "comando" or not cfg.get("comando"):
+        return False
+    return not cfg.get("requiere") or (Path(base) / cfg["requiere"]).exists()
 
 
-def validar(clave_tarea, cfg, modelo, proveedor, base, cache_dias=5, llamar=llamar_modelo):
-    """Evalúa con caché. Devuelve dict con puntuacion/aprobado, o {"error": ...} (cuenta como no aprobado)."""
-    ruta = AQUI / "resultados" / "cache.json"
-    cache = json.loads(ruta.read_text()) if ruta.exists() else {}
+def peticiones_texto(cfg, base):
+    """Cuántas peticiones cuesta una prueba de texto: una por lote."""
+    n = len(json.loads((Path(base) / cfg["casos"]).read_text(encoding="utf-8")))
+    return math.ceil(n / cfg.get("lote", 40))
+
+
+RUTA_CACHE = AQUI / "resultados" / "cache.json"
+
+
+def validar(clave_tarea, cfg, modelo, proveedor, base, cache_dias=5, llamar=llamar_modelo, cupo=None):
+    """Evalúa con caché (resultados/cache.json, que la Action guarda en el repo). Devuelve dict con
+    puntuacion/aprobado/gastadas; {"error": ...} cuenta como no aprobado. `cupo` es lo que queda hoy de cada
+    proveedor ({"groq": 40, …}); None = sin límite (pruebas a mano). Un resultado a medias o sin cupo no se guarda."""
+    ruta = RUTA_CACHE
+    cache = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
     huella = hashlib.sha1(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:8]
     if cfg.get("tipo") == "texto_referencia":  # si cambian los casos, caduca
         huella += hashlib.sha1((Path(base) / cfg["casos"]).read_bytes()).hexdigest()[:8]
     k = f"{clave_tarea}|{modelo}|{huella}"
     if k in cache and time.time() - cache[k]["cuando"] < cache_dias * 86400:
-        return cache[k]["resultado"]
+        return {**cache[k]["resultado"], "gastadas": {}, "de_cache": True}
     try:
-        r = (evaluar_texto(cfg, modelo, proveedor, base, llamar) if cfg["tipo"] == "texto_referencia"
-             else evaluar_comando(cfg, modelo, proveedor, base))
-    except Exception as e:
-        return {"error": str(e)[:200], "aprobado": False, "puntuacion": 0.0}  # no se cachea: puede ser un 429 pasajero
-    cache[k] = {"cuando": time.time(), "resultado": r}
-    ruta.parent.mkdir(exist_ok=True)
-    ruta.write_text(json.dumps(cache, indent=1))
+        if cfg["tipo"] == "texto_referencia":
+            necesita = peticiones_texto(cfg, base)
+            if cupo is not None and cupo.get(proveedor, 0) < necesita:
+                return {"error": f"sin cupo de {proveedor} hoy ({necesita} peticiones)", "aprobado": False,
+                        "puntuacion": 0.0, "gastadas": {}, "sin_cupo": True}
+            r = evaluar_texto(cfg, modelo, proveedor, base, llamar)
+            r["gastadas"] = {proveedor: necesita}
+        else:
+            r = evaluar_comando(cfg, modelo, proveedor, base, cupo)
+    except Exception as e:  # no se cachea: puede ser un 429 pasajero
+        gastadas = {proveedor: peticiones_texto(cfg, base)} if cfg["tipo"] == "texto_referencia" else {}
+        return {"error": str(e)[:160], "aprobado": False, "puntuacion": 0.0, "gastadas": gastadas}
+    if r.get("completo", True) and not r.get("error"):
+        cache[k] = {"cuando": time.time(), "resultado": {x: v for x, v in r.items() if x != "gastadas"}}
+        ruta.parent.mkdir(exist_ok=True)
+        ruta.write_text(json.dumps(cache, indent=1, ensure_ascii=False), encoding="utf-8")
     return r

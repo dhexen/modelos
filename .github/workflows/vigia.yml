@@ -1,22 +1,36 @@
-# El vigía de modelos (vigia.py): cada lunes busca modelos de IA gratuitos, los
-# prueba con la prueba de cada tarea de proyectos.json y publica en elegidos.json
-# titular + 2 reservas de las que tienen 3 aprobados. No escribe en ningún otro
-# repo: cada proyecto lee elegidos.json por su cuenta (y usa su lista de siempre
-# si no puede), así que no hace falta ningún token de otros proyectos.
+# El vigía de modelos (vigia.py): cada día busca modelos de IA gratuitos, los prueba
+# con la prueba de cada tarea de proyectos.json y publica en elegidos.json titular +
+# 2 reservas de los que aprueban. No escribe en ningún otro repo: cada proyecto lee
+# elegidos.json por su cuenta (y usa su lista de siempre si no puede).
 #
 # Los proyectos lo leen de:
 #   https://raw.githubusercontent.com/dhexen/modelos/main/elegidos.json
 # (por eso este repo es público; las claves van como secretos, no en el código).
 #
-# Los lunes a las 06:11 UTC: después de la vigía diaria de hellotalk (05:23),
-# con el cupo del día recién puesto a cero y nadie estudiando.
+# Pruebas de dos clases (validar.py):
+#   · texto: frases TED de validacion/, en este repo (traducciones de ani-web);
+#   · comando: la prueba del propio proyecto, con su código y su base (hellotalk,
+#     Grimorio). preparar.py los descarga con PROYECTOS_TOKEN (solo lectura) y aquí
+#     solo sale la nota: los registros son públicos, y las frases de los alumnos y
+#     los libros del Grimorio no pueden salir.
 #
-# A mano: pestaña Actions → «Vigía de modelos» → «Run workflow» (con
-# «publicar» desmarcado solo hace el informe).
+# Cada día a las 06:11 UTC, con un presupuesto de peticiones por proveedor
+# (proyectos.json → presupuesto): las claves son las de las webs. Lo que no cabe se
+# mide otro día; lo medido se guarda en resultados/cache.json (se sube aquí) y no se
+# repite hasta pasados los `remedir_dias` de cada tarea.
+#
+# A mano: pestaña Actions → «Vigía de modelos» → «Run workflow» (con «publicar»
+# desmarcado solo hace el informe; «tarea» para una sola).
 #
 # Secretos del repo (Settings → Secrets and variables → Actions):
-#   OPENROUTER_API_KEY, GROQ_API_KEY   el que falte, ese proveedor no se prueba
-#   GMAIL_USER, GMAIL_APP_PASSWORD     sin ellos el informe sale solo aquí
+#   OPENROUTER_API_KEY, GROQ_API_KEY, GEMINI_API_KEY   el que falte, ese proveedor no se prueba
+#   GMAIL_USER, GMAIL_APP_PASSWORD                     sin ellos el informe sale solo aquí
+#   PROYECTOS_TOKEN                                    token de GitHub (fine-grained) con «Contents: read»
+#                                                      en hellotalk y grimorio-del-master
+#   HELLOTALK_SUPABASE_URL, HELLOTALK_SUPABASE_SERVICE_ROLE_KEY   los de hellotalk en Vercel
+#   GRIMORIO_DB_URL, GRIMORIO_DB_AUTH_TOKEN            Turso del Grimorio (el token de escritura,
+#                                                      DB_AUTH_TOKEN_ESCRITURA de su repo)
+# Sin los de un proyecto, sus tareas salen como «no se puede probar».
 # Correo solo si cambia algún modelo o hay avisos.
 
 name: Vigía de modelos
@@ -28,26 +42,36 @@ on:
         description: "Publicar los modelos elegidos en elegidos.json"
         type: boolean
         default: true
+      tarea:
+        description: "Solo esta tarea (id de proyectos.json; vacío: todas)"
+        type: string
+        default: ""
   schedule:
-    - cron: "11 6 * * 1"
+    - cron: "11 6 * * *"
 
 concurrency:
   group: vigia
   cancel-in-progress: false
 
 permissions:
-  contents: write   # solo para el commit de elegidos.json en este repo
+  contents: write   # solo para el commit de elegidos.json y resultados/ en este repo
 
 jobs:
   vigia:
     runs-on: ubuntu-latest
-    # Cada modelo son 3 peticiones de 80 frases; uno lento puede tardar minutos.
-    timeout-minutes: 120
+    # Las traducciones son 3 peticiones de 80 frases por modelo; el corrector, hasta 100 frases.
+    timeout-minutes: 180
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GMAIL_USER: ${{ secrets.GMAIL_USER }}
       GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      HELLOTALK_SUPABASE_URL: ${{ secrets.HELLOTALK_SUPABASE_URL }}
+      HELLOTALK_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.HELLOTALK_SUPABASE_SERVICE_ROLE_KEY }}
+      GRIMORIO_DB_URL: ${{ secrets.GRIMORIO_DB_URL }}
+      GRIMORIO_DB_AUTH_TOKEN: ${{ secrets.GRIMORIO_DB_AUTH_TOKEN }}
+      TAREA: ${{ inputs.tarea }}
       PUBLICAR: ${{ github.event_name == 'schedule' || inputs.publicar }}
     steps:
       - uses: actions/checkout@v4
@@ -56,28 +80,42 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
       - name: Tests
         run: python -m unittest discover -s tests
 
+      # Las entradas van por variables, no pegadas en el guion (así un nombre raro no se ejecuta como orden).
+      - name: Descargar los proyectos
+        env:
+          PROYECTOS_TOKEN: ${{ secrets.PROYECTOS_TOKEN }}
+        run: |
+          set --
+          if [ -n "$TAREA" ]; then set -- --tarea "$TAREA"; fi
+          python preparar.py --base proyectos "$@"
+
       - name: Vigilar
         run: |
-          if [ "$PUBLICAR" = "true" ]; then
-            python vigia.py --publicar --correo
-          else
-            python vigia.py --correo
-          fi
+          set -- --base proyectos --correo
+          if [ "$PUBLICAR" = "true" ]; then set -- "$@" --publicar; fi
+          if [ -n "$TAREA" ]; then set -- "$@" --tarea "$TAREA"; fi
+          python vigia.py "$@"
 
-      - name: Publicar elegidos.json
-        if: env.PUBLICAR == 'true'
+      # También resultados/cache.json: lo medido no se repite mañana (y no gasta cupo).
+      - name: Publicar elegidos.json y lo medido
+        if: always() && env.PUBLICAR == 'true'
         run: |
-          if git diff --quiet -- elegidos.json; then
-            echo "elegidos.json sin cambios"
+          git add elegidos.json resultados/ 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "sin cambios"
             exit 0
           fi
           git config user.name "Vigía de modelos"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add elegidos.json
           git commit -m "Vigía: modelos elegidos $(date -u +%F)"
+          git pull --rebase --quiet
           git push
 
       - name: Informe en el resumen
