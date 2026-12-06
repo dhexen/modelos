@@ -36,6 +36,14 @@ class Tests(unittest.TestCase):
             self.assertFalse(vigia.aplicar_env({"clave": "CLAVE"}, f, ["x", "y"])[0])
             self.assertFalse(vigia.aplicar_env({"clave": "OTRA"}, f, ["x"])[0])
 
+    def test_ranking_sin_diminutos_ni_opacos_arriba(self):
+        cat = [m("liquid/lfm-3-1.7b:free"), m("rara/opaco:free"), m("b/mid-120b:free"), m("x/toolcall:free")]
+        ok = [x for x in cat if not vigia.NO_VALEN.search(x["id"])]
+        ids = [x["id"] for x in vigia.puntuar(ok, "traduccion", AHORA)]
+        self.assertNotIn("liquid/lfm-3-1.7b:free", ids)  # demasiado pequeño
+        self.assertNotIn("x/toolcall:free", ids)          # no es para texto libre
+        self.assertEqual(ids[0], "b/mid-120b:free")       # el de tamaño conocido gana al opaco
+
     def test_aplicar_constante(self):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "t.ts"

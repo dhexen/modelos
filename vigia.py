@@ -21,7 +21,7 @@ PERFILES = {  # pesos de cada criterio (0-1 ya normalizado)
     "traduccion": {"tamano": 0.25, "reciente": 0.15, "contexto": 0.40, "razona": 0.0, "rapido": 0.20},
 }
 # ids de OpenRouter que no son para texto-a-texto o no sirven como corrector/traductor
-NO_VALEN = re.compile(r"(embed|vision|-vl\b|audio|image|moderat|guard|router|whisper|tts)", re.I)
+NO_VALEN = re.compile(r"(embed|vision|-vl\b|audio|image|moderat|guard|router|whisper|tts|tool-?call)", re.I)
 
 
 def get_json(url, cabeceras=None):
@@ -71,12 +71,18 @@ def puntuar(modelos, perfil, ahora=None):
     pesos = PERFILES[perfil]
     res = []
     for m in modelos:
+        b = parametros_b(m["id"])
+        if 0 < b < 8:  # tan pequeños no corrigen ni traducen bien: no gastar cupo probándolos
+            continue
         meses = (ahora - m["creado"]) / (30 * 86400) if m["creado"] else 24
-        sc = (pesos.get("tamano", 0) * normaliza(parametros_b(m["id"]), 7, 400)
+        # Sin tamaño en el nombre, valor intermedio: antes contaba como «rapidísimo» y un modelo
+        # de nombre opaco empataba arriba con los buenos (visto el 06-12-2026 en OpenRouter).
+        tam, rap = (0.2, 0.3) if b == 0 else (normaliza(b, 7, 400), 1 - normaliza(b, 20, 300))
+        sc = (pesos.get("tamano", 0) * tam
               + pesos.get("reciente", 0) * (1 - normaliza(meses, 0, 18))
               + pesos.get("contexto", 0) * normaliza(m["contexto"], 8_000, 200_000)
               + pesos.get("razona", 0) * (1.0 if m["razona"] else 0.0)
-              + pesos.get("rapido", 0) * (1 - normaliza(parametros_b(m["id"]), 20, 300)))
+              + pesos.get("rapido", 0) * rap)
         res.append({**m, "puntos": round(sc, 3)})
     return sorted(res, key=lambda x: -x["puntos"])
 
