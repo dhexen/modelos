@@ -42,3 +42,19 @@ tasks:
       - title: "Poner secretos, hacer público el repo y fusionar el PR (lo haces tú)"
         status: pendiente
         notes: "OPENROUTER_API_KEY (la de dragonlance-cloud/.env.escritura), GROQ_API_KEY, GMAIL_USER y GMAIL_APP_PASSWORD. Hacer público dhexen/modelos. Comprobar que ANI_WEB_MODELOS no está en Vercel. Luego Run workflow sin publicar. Ver GUIA.md."
+  - id: T-002
+    title: "Vigía: hellotalk, grimorio y ani-web con sus pruebas"
+    description: "Añadir al vigía todos los usos de IA de hellotalk (corrector y los demás), el plan táctico del grimorio y la traducción de subtítulos de ani-web (inglés→español y japonés→español), cada uno con su forma de medir los modelos."
+    why: "Tener en un solo proyecto la vigilancia de modelos de todos los proyectos que usan IA, en vez de vigías sueltas en cada uno."
+    status: en_curso
+    priority: alta
+    updated: 2026-12-06
+    subtasks:
+      - title: "Inventario de usos de IA en hellotalk, grimorio y ani-web"
+        status: en_curso
+      - title: "Decidir: cómo se mide cada uso"
+        status: pendiente
+      - title: "Tareas en proyectos.json y sus pruebas"
+        status: pendiente
+      - title: "Cada proyecto lee su lista de elegidos.json"
+        status: pendiente
