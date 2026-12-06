@@ -17,7 +17,7 @@ Lo aprendido en tareas anteriores de este repo (lo apunta el agente del tablero 
 - El vigía corre en GitHub Actions (.github/workflows/vigia.yml), NO en el PC Linux: decisión del usuario (06-12-2026). La Action clona los proyectos que toca en proyectos/<nombre> (--base proyectos); en local, por defecto son ../dhexen__*.
 - Los casos de validación de texto viven en validacion/ de este repo, no en el proyecto.
 - En este equipo el Python es 3.14: los tests se lanzan con `python3 -m unittest discover -s tests`.
-- ani-web traduce con el buzón de hellotalk, no con ~/.ani-web.json: el destino real es POR_DEFECTO en hellotalk/src/lib/traductor.ts (commit directo en main, decisión del usuario).
+- Modelo «pull» (decisión del usuario, 06-12-2026): el vigía NO escribe en otros repos; publica elegidos.json en este repo (público) y cada proyecto lo lee. hellotalk/src/lib/traductor.ts (modelosVigentes) es el ejemplo. Solo entran los proyectos que lo necesitan, y cada tarea tiene su tipo de IA (entrada/salida) y su propia prueba.
 - OpenRouter da 50 peticiones al día para toda la cuenta: no gastar peticiones reales en pruebas si un falso sirve.
 - hellotalk tiene su propia vigilancia diaria (npm run vigia, GitHub Actions) con su cupo gratis compartido con la web: no medir sus modelos desde aquí.
 <!-- notas del agente: fin -->
