@@ -7,7 +7,11 @@ Dos tipos (campo `validacion.tipo` en proyectos.json):
   stdout debe ser JSON: {"puntuacion": 0..1, "aprobado": true|false}.
 - `texto_referencia`: texto largo origen + traducción/corrección buena. Se parte en lotes, se pide
   el resultado con formato `n|texto` y se mide cobertura (¿vuelven todas las líneas?), similitud
-  y coincidencia exacta frente a la referencia. Aprobado = cobertura 100 % y similitud >= minimo.
+  y coincidencia exacta frente a la referencia. Aprobado = cobertura 100 %, similitud >= minimo y,
+  con `max_segundos_lote`, que cada lote tarde de media como mucho eso (el buzón de hellotalk corta a
+  los 55 s: un modelo lento no sirve aunque traduzca bien).
+  Dos traducciones buenas no coinciden letra a letra: una traducción cuidada da ~0,77 de similitud
+  frente a la referencia TED (medido el 06-12-2026), así que el mínimo tiene que ir por debajo.
 
 Los resultados se guardan en resultados/cache.json para no gastar cupo gratuito en cada ejecución.
 """
@@ -49,17 +53,19 @@ def parsear(respuesta, n_inicial, cuantas):
 
 
 def evaluar_texto(cfg, modelo, proveedor, base, llamar=llamar_modelo):
-    casos = json.loads((Path(base) / cfg["casos"]).read_text())  # [{"entrada":..., "esperado":...}]
+    casos = json.loads((Path(base) / cfg["casos"]).read_text(encoding="utf-8"))  # [{"entrada":..., "esperado":...}]
     lote = cfg.get("lote", 40)
     consigna = cfg.get("consigna", "Traduce al español cada línea.")
     devueltas = exactas = 0
-    simil = []
+    simil, tiempos = [], []
     for ini in range(0, len(casos), lote):
         trozo = casos[ini:ini + lote]
         prompt = (f"{consigna}\nDevuelve EXACTAMENTE {len(trozo)} líneas con el formato `n|texto`, "
                   "con el mismo n de entrada, sin comentarios.\n\n"
                   + "\n".join(f"{ini + i}|{c['entrada']}" for i, c in enumerate(trozo)))
+        t0 = time.monotonic()
         got = parsear(llamar(modelo, proveedor, prompt), ini, len(trozo))
+        tiempos.append(time.monotonic() - t0)
         for i, c in enumerate(trozo):
             if ini + i in got:
                 devueltas += 1
@@ -70,8 +76,10 @@ def evaluar_texto(cfg, modelo, proveedor, base, llamar=llamar_modelo):
     n = len(casos)
     r = {"cobertura": devueltas / n, "exacto": exactas / n, "similitud": sum(simil) / n}
     r["puntuacion"] = round(r["similitud"], 4)
-    r["aprobado"] = r["cobertura"] >= 1.0 and r["similitud"] >= cfg.get("minimo_similitud", 0.9) \
-        and r["exacto"] >= cfg.get("minimo_exacto", 0.0)
+    r["segundos_lote"] = round(sum(tiempos) / len(tiempos), 1)
+    r["aprobado"] = (r["cobertura"] >= 1.0 and r["similitud"] >= cfg.get("minimo_similitud", 0.65)
+                     and r["exacto"] >= cfg.get("minimo_exacto", 0.0)
+                     and r["segundos_lote"] <= cfg.get("max_segundos_lote", float("inf")))
     return r
 
 

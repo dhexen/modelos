@@ -36,29 +36,43 @@ class Tests(unittest.TestCase):
             self.assertFalse(vigia.aplicar_env({"clave": "CLAVE"}, f, ["x", "y"])[0])
             self.assertFalse(vigia.aplicar_env({"clave": "OTRA"}, f, ["x"])[0])
 
-    def test_main_aplica_y_commitea(self):
+    def test_aplicar_constante(self):
         with tempfile.TemporaryDirectory() as d:
-            for p in ("dhexen__hellotalk", "dhexen__ani-web-arr"):
-                (Path(d) / p).mkdir()
+            f = Path(d) / "t.ts"
+            f.write_text('import x;\n\nconst POR_DEFECTO = "a/viejo,b/viejo:free";\nconst OTRA = "z";\n')
+            ok, msg = vigia.aplicar_constante({"nombre": "POR_DEFECTO"}, f, ["x/1", "y/2:free"])
+            self.assertTrue(ok, msg)
+            self.assertEqual(f.read_text(), 'import x;\n\nconst POR_DEFECTO = "x/1,y/2:free";\nconst OTRA = "z";\n')
+            self.assertFalse(vigia.aplicar_constante({"nombre": "POR_DEFECTO"}, f, ["x/1", "y/2:free"])[0])
+            self.assertFalse(vigia.aplicar_constante({"nombre": "NO_ESTA"}, f, ["x"])[0])
+
+    def test_main_aplica_en_hellotalk_y_commitea(self):
+        TS = 'const POR_DEFECTO = "openai/gpt-oss-120b,nvidia/nemotron-3-ultra-550b-a55b:free";\n'
+        cat = CAT + [m("openai/gpt-oss-20b", "groq", dias=1)]
+        with tempfile.TemporaryDirectory() as d:
             h = Path(d) / "dhexen__hellotalk"
-            (h / ".env.example").write_text("CORRECTOR_SUPLENTES=viejo\nANI_WEB_MODELOS=viejo\n")
+            (h / "src" / "lib").mkdir(parents=True)
+            (h / "src" / "lib" / "traductor.ts").write_text(TS)
             for c in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "i"]):
                 subprocess.run(["git", "-C", str(h), *c], check=True)
-            cat = Path(d) / "cat.json"; cat.write_text(json.dumps(CAT))
-            base = ["--offline", str(cat), "--base", d, "--aplicar"]
-            vigia.main(base)  # la prueba declarada no tiene casos: no se toca nada
-            self.assertEqual((h / ".env.example").read_text(), "CORRECTOR_SUPLENTES=viejo\nANI_WEB_MODELOS=viejo\n")
-            casa = Path(d) / "casa"; casa.mkdir()
-            (casa / ".ani-web.json").write_text('{"otra": 1}')
-            viejo, os.environ["HOME"] = os.environ.get("HOME"), str(casa)  # nunca tocar el HOME real
+            subprocess.run(["git", "-C", str(h), "config", "user.name", "t"], check=True)
+            subprocess.run(["git", "-C", str(h), "config", "user.email", "t@t"], check=True)
+            fcat = Path(d) / "cat.json"; fcat.write_text(json.dumps(cat))
+            base = ["--offline", str(fcat), "--base", d, "--tarea", "traduccion-lotes"]
+            orig = validar.validar
+            validar.validar = lambda clave, cfg, mod, prov, b, **k: {"puntuacion": 0.7, "aprobado": True, "segundos_lote": 3}
             try:
-                vigia.main(base + ["--sin-validar"])
+                vigia.main(base)  # sin --aplicar: simulación, no toca nada
+                self.assertEqual((h / "src" / "lib" / "traductor.ts").read_text(), TS)
+                vigia.main(base + ["--aplicar"])
             finally:
-                os.environ["HOME"] = viejo
-            datos = json.loads((casa / ".ani-web.json").read_text())
-            self.assertEqual(datos["otra"], 1)
-            self.assertEqual(len(datos["traducir_modelos"].split(",")), 3)
-            self.assertEqual((h / ".env.example").read_text(), "CORRECTOR_SUPLENTES=viejo\nANI_WEB_MODELOS=viejo\n")  # delegado
+                validar.validar = orig
+            nuevo = (h / "src" / "lib" / "traductor.ts").read_text()
+            lista = nuevo.split('"')[1].split(",")
+            self.assertEqual(len(lista), 3)
+            self.assertNotIn("openai/gpt-oss-20b", lista)  # el titular del corrector, excluido
+            log = subprocess.run(["git", "-C", str(h), "log", "--oneline"], capture_output=True, text=True).stdout
+            self.assertIn("Vigía de modelos", log)
 
 
 import validar
@@ -112,10 +126,21 @@ class TestCasosYJson(unittest.TestCase):
         self.assertEqual(pares, [{"entrada": "Good morning.", "esperado": "Buenos días."},
                                  {"entrada": "Where is it?", "esperado": "¿Dónde está?"}])
 
-    def test_aplicar_json_conserva_claves(self):
+    def test_casos_ted_del_repo(self):
+        casos = json.loads((Path(vigia.AQUI) / "validacion" / "traduccion-en-es.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(casos), 200)
+        self.assertTrue(all(c["entrada"].strip() and c["esperado"].strip() for c in casos))
+
+
+class TestLento(unittest.TestCase):
+    def test_modelo_lento_no_aprueba(self):
+        import validar
+        cfg = {"tipo": "texto_referencia", "casos": "c.json", "lote": 2, "max_segundos_lote": 0.05}
+        def lento(mod, prov, prompt):
+            time.sleep(0.1)
+            return "\n".join(l for l in prompt.splitlines() if l[:1].isdigit())
         with tempfile.TemporaryDirectory() as d:
-            f = Path(d) / "a.json"
-            self.assertFalse(vigia.aplicar_json({"clave": "k"}, f, ["x"])[0])  # no existe: no lo crea
-            f.write_text('{"otra": 1}')
-            self.assertTrue(vigia.aplicar_json({"clave": "k"}, f, ["x", "y"])[0])
-            self.assertEqual(json.loads(f.read_text()), {"otra": 1, "k": "x,y"})
+            (Path(d) / "c.json").write_text(json.dumps([{"entrada": "a", "esperado": "a"}, {"entrada": "b", "esperado": "b"}]))
+            r = validar.evaluar_texto(cfg, "m", "groq", d, lento)
+            self.assertEqual(r["similitud"], 1.0)
+            self.assertFalse(r["aprobado"])  # traduce perfecto pero tarda demasiado

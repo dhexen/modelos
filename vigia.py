@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Vigía de modelos gratuitos: busca, puntúa, elige titular + 2 reservas por tarea
 y (con --aplicar) los escribe en los proyectos. Solo biblioteca estándar.
+Lo lanza cada semana la GitHub Action .github/workflows/vigia.yml (ver GUIA.md).
 
   python3 vigia.py                 # informe, no toca nada
-  python3 vigia.py --aplicar       # reescribe los destinos y deja un commit local en cada proyecto
+  python3 vigia.py --aplicar       # reescribe los destinos y hace commit en cada proyecto tocado
+  python3 vigia.py --aplicar --push --correo   # lo que hace la Action
   python3 vigia.py --offline f.json  # usa un catálogo guardado (pruebas)
 """
-import argparse, json, os, re, subprocess, sys, time, urllib.request
+import argparse, json, os, re, smtplib, subprocess, sys, time, urllib.request
+from email.message import EmailMessage
 import validar
 from datetime import datetime, timezone
 from pathlib import Path
@@ -108,14 +111,14 @@ def elegir_validado(catalogo, tarea, base, clave, llamar=validar.llamar_modelo):
     """Preselecciona candidatos (fijos + mejores del ranking), los valida con la prueba DE ESE proyecto
     y devuelve (top, filas_informe, validado). Solo cuentan los aprobados; los reserva se rellenan por puntuación."""
     cfg = tarea["validacion"]
-    carpeta = Path(base) / tarea["proyecto"]
+    carpeta = carpeta_validacion(cfg, base, tarea)
     cand = tarea.get("candidatos", {})
     por_id = {m["id"]: m for m in catalogo}
     todos = [por_id[i] for i in cand.get("fijos", []) if i in por_id]
     ranking = puntuar([m for m in catalogo if compatible(m) and m["texto"] and not NO_VALEN.search(m["id"])
                        and not any(e.lower() in m["id"].lower() for e in tarea.get("excluir", []))], tarea["perfil"])
-    for m in ranking:
-        if m not in todos and len(todos) < cand.get("max_evaluar", 8):
+    for m in ranking:  # por id: un fijo y el mismo modelo del ranking son dicts distintos
+        if m["id"] not in {x["id"] for x in todos} and len(todos) < cand.get("max_evaluar", 8):
             todos.append(m)
     filas, buenos = [], []
     for m in todos:
@@ -125,6 +128,11 @@ def elegir_validado(catalogo, tarea, base, clave, llamar=validar.llamar_modelo):
             buenos.append((r["puntuacion"], m["puntos"] if "puntos" in m else 0, m))
     buenos.sort(key=lambda x: (-x[0], -x[1]))
     return [m for _, _, m in buenos[:3]], filas
+
+
+def carpeta_validacion(cfg, base, tarea):
+    """Los casos de texto viven en este repo (validacion/); un comando se ejecuta en la carpeta del proyecto."""
+    return AQUI if cfg.get("tipo") == "texto_referencia" else Path(base) / tarea["proyecto"]
 
 
 def nombre_para_proyecto(m):
@@ -148,34 +156,60 @@ def aplicar_env(destino, ruta, modelos):
     return False, f"{destino['clave']} no está en {ruta.name} (no se crea)"
 
 
-def aplicar_json(destino, ruta, modelos):
-    """Pone «clave»: "a,b,c" en un JSON de ajustes ya existente (no lo crea; conserva el resto de claves)."""
+def aplicar_constante(destino, ruta, modelos):
+    """Reescribe `const NOMBRE = "a,b,c";` en un fichero de código (p. ej. POR_DEFECTO de hellotalk)."""
     if not ruta.exists():
-        return False, f"{ruta} no existe (¿ani-web no se ha ejecutado en este PC?)"
-    datos = json.loads(ruta.read_text())
+        return False, f"{ruta} no existe"
+    texto = ruta.read_text(encoding="utf-8")
     nuevo = ",".join(modelos)
-    if datos.get(destino["clave"]) == nuevo:
+    patron = re.compile(r"(\bconst\s+" + re.escape(destino["nombre"]) + r"\s*(?::\s*\w+\s*)?=\s*)([\"'])([^\"']*)\2")
+    hallados = patron.findall(texto)
+    if len(hallados) != 1:
+        return False, f"const {destino['nombre']} aparece {len(hallados)} veces en {ruta.name}: no toco nada"
+    if hallados[0][2] == nuevo:
         return False, "sin cambios"
-    datos[destino["clave"]] = nuevo
-    tmp = ruta.with_suffix(ruta.suffix + ".nuevo")
-    tmp.write_text(json.dumps(datos, indent=2, ensure_ascii=False) + "\n")
-    tmp.replace(ruta)
-    return True, f"{destino['clave']}={nuevo}"
+    ruta.write_text(patron.sub(lambda m: f"{m.group(1)}{m.group(2)}{nuevo}{m.group(2)}", texto), encoding="utf-8")
+    return True, f"{destino['nombre']} = {nuevo} (antes: {hallados[0][2]})"
+
+
+def etiqueta(d):
+    return d.get("nombre") or d.get("clave")
 
 
 def git(carpeta, *a):
     return subprocess.run(["git", "-C", str(carpeta), *a], capture_output=True, text=True)
 
 
+def mandar_correo(asunto, texto):
+    """Gmail con contraseña de aplicación, como la vigía de hellotalk. Sin credenciales no hace nada."""
+    user, clave = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
+    if not user or not clave:
+        print("(sin GMAIL_USER / GMAIL_APP_PASSWORD: no mando correo)")
+        return False
+    msg = EmailMessage()
+    msg["From"] = f"Vigía de modelos <{user}>"
+    msg["To"] = os.environ.get("VIGIA_PARA") or user
+    msg["Subject"] = asunto
+    msg.set_content(texto)
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as s:
+        s.login(user, clave)
+        s.send_message(msg)
+    print(f"→ correo a {msg['To']}")
+    return True
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--aplicar", action="store_true")
+    ap.add_argument("--push", action="store_true", help="tras el commit, git push en cada proyecto tocado")
+    ap.add_argument("--correo", action="store_true", help="manda el informe por Gmail si hay cambios o avisos")
     ap.add_argument("--offline", help="catálogo JSON guardado en vez de consultar la red")
     ap.add_argument("--tarea", help="ejecutar solo esta tarea (id de proyectos.json)")
     ap.add_argument("--sin-validar", action="store_true", help="ignora las validaciones: solo heurística")
     ap.add_argument("--base", default=str(RAIZ), help="carpeta con los proyectos")
     a = ap.parse_args(argv)
-    cfg = json.loads((AQUI / "proyectos.json").read_text())
+    cfg = json.loads((AQUI / "proyectos.json").read_text(encoding="utf-8"))
+    avisos = []
     if a.offline:
         cat = json.loads(Path(a.offline).read_text())
     else:
@@ -185,11 +219,14 @@ def main(argv=None):
                 cat += f()
             except Exception as e:  # un proveedor caído no debe parar el vigía
                 print(f"AVISO: {f.__name__} falló: {e}", file=sys.stderr)
+                avisos.append(f"⚠ {f.__name__} falló: {e}")
         if not cat:
             print("ERROR: sin catálogo; no cambio nada", file=sys.stderr)
+            if a.correo:
+                mandar_correo("Vigía de modelos: sin catálogo", "\n".join(avisos) or "Sin catálogo de modelos.")
             return 1
-    informe = [f"# Informe del vigía · {datetime.now(timezone.utc):%Y-%m-%d}", f"{len(cat)} modelos gratuitos vistos.\n"]
-    tocados = {}
+    informe = [f"# Informe del vigía · {datetime.now(timezone.utc):%Y-%m-%d}", f"{len(cat)} modelos gratuitos vistos.\n", *avisos]
+    tocados, cambios = {}, []
     for t in cfg["tareas"]:
         if a.tarea and t["id"] != a.tarea:
             continue
@@ -198,11 +235,12 @@ def main(argv=None):
             informe.append(f"- delegado: {t['delegado']} (aquí no se mide ni se escribe nada)")
             continue
         v = t.get("validacion")
-        if v and not a.sin_validar and validar.disponible(v, Path(a.base) / t["proyecto"]):
+        if v and not a.sin_validar and validar.disponible(v, carpeta_validacion(v, a.base, t)):
             top, filas = elegir_validado(cat, t, a.base, t["id"])
             for m, r in filas:
                 estado = "✔" if r.get("aprobado") else ("✘ " + r["error"] if "error" in r else "✘")
-                informe.append(f"  · validado `{m['id']}`: {r.get('puntuacion', 0):.3f} {estado}")
+                extra = f" · {r['segundos_lote']} s/lote" if "segundos_lote" in r else ""
+                informe.append(f"  · validado `{m['id']}`: {r.get('puntuacion', 0):.3f}{extra} {estado}")
             minimo = t.get("min_aplicar", 3)
             if len(top) < minimo:
                 informe.append(f"- ⚠ solo {len(top)} aprobados (hacen falta {minimo}): no cambio nada")
@@ -211,44 +249,48 @@ def main(argv=None):
             top = elegir(cat, t)
             informe.append("- ⚠ SIN VALIDAR (sin prueba configurada o sin sus casos): solo heurística")
             if v and not a.sin_validar:  # la prueba existe pero no se puede correr: no se toca el proyecto
-                informe.append(f"- ⚠ falta {v.get('casos') or 'el comando de validación'} en {t['proyecto']}: no aplico nada")
+                informe.append(f"- ⚠ falta {v.get('casos') or 'el comando de validación'}: no aplico nada")
                 continue
         for rol, m in zip(["titular", "reserva 1", "reserva 2"], top):
-            informe.append(f"- {rol}: `{m['id']}` ({m['proveedor']}, {m['puntos']})")
+            informe.append(f"- {rol}: `{m['id']}` ({m['proveedor']}, {m.get('puntos', 0)})")
         if len(top) < t.get("min_aplicar", 3):
             informe.append("- ⚠ menos candidatos de los necesarios: no aplico nada")
             continue
         ids = [nombre_para_proyecto(m) for m in top]
         for d in t["destinos"]:
             if not d.get("auto", True):
-                informe.append(f"  · {d['fichero']}: propuesta `{d['clave']}={','.join(ids)}` (auto=false, no se escribe)")
-                continue
-            if d.get("tipo") == "json":  # ajustes de este PC, fuera de git (p. ej. ~/.ani-web.json)
-                ruta = Path(d["ruta"]).expanduser()
-                if not a.aplicar:
-                    informe.append(f"  · (simulación) {ruta}: {d['clave']}={','.join(ids)}")
-                    continue
-                cambio, msg = aplicar_json(d, ruta, ids)
-                informe.append(f"  · {ruta}: {msg}")
+                informe.append(f"  · {d['fichero']}: propuesta `{etiqueta(d)}={','.join(ids)}` (auto=false, no se escribe)")
                 continue
             proy = d.get("proyecto", t["proyecto"])
             ruta = Path(a.base) / proy / d["fichero"]
             if not a.aplicar:
-                informe.append(f"  · (simulación) {proy}/{d['fichero']}: {d['clave']}={','.join(ids)}")
+                informe.append(f"  · (simulación) {proy}/{d['fichero']}: {etiqueta(d)}={','.join(ids)}")
                 continue
-            cambio, msg = aplicar_env(d, ruta, ids)
+            aplicar = aplicar_constante if d.get("tipo") == "constante" else aplicar_env
+            cambio, msg = aplicar(d, ruta, ids)
             informe.append(f"  · {proy}/{d['fichero']}: {msg}")
             if cambio:
                 tocados.setdefault(proy, set()).add(d["fichero"])
+                cambios.append(f"{t['id']}: {msg}")
     for proy, fs in tocados.items():
         carpeta = Path(a.base) / proy
         git(carpeta, "add", *sorted(fs))
-        r = git(carpeta, "commit", "-m", "Vigía: modelos gratuitos actualizados\n\nCo-Authored-By: vigia-modelos <noreply@example.com>")
-        informe.append(f"- commit local en {proy}: {'ok' if r.returncode == 0 else r.stderr.strip()}")
+        detalle = "\n".join(cambios)
+        r = git(carpeta, "commit", "-m", "Vigía de modelos: modelos gratuitos actualizados\n\n"
+                f"{detalle}\n\nLo hace la Action semanal de dhexen/modelos (vigia.py); el informe está allí.")
+        informe.append(f"- commit en {proy}: {'ok' if r.returncode == 0 else r.stderr.strip()}")
+        if r.returncode == 0 and a.push:
+            r = git(carpeta, "push")
+            informe.append(f"- push en {proy}: {'ok' if r.returncode == 0 else '⚠ ' + r.stderr.strip()[-300:]}")
     txt = "\n".join(informe) + "\n"
     (AQUI / "informes").mkdir(exist_ok=True)
-    (AQUI / "informes" / "ultimo.md").write_text(txt)
+    (AQUI / "informes" / "ultimo.md").write_text(txt, encoding="utf-8")
     print(txt)
+    if a.correo:
+        if cambios or any("⚠" in l for l in informe):
+            mandar_correo("Vigía de modelos: " + ("modelos cambiados" if cambios else "hay avisos"), txt)
+        else:
+            print("(sin cambios ni avisos: no mando correo)")
     return 0
 
 

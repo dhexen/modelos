@@ -1,5 +1,5 @@
 {
-  "_nota": "Cada tarea es independiente: sus propios candidatos ('candidatos'), su propia prueba ('validacion', ver validar.py), su titular+reservas y sus destinos. Un solo cron (cron/vigia-semanal.sh) recorre todas.",
+  "_nota": "Cada tarea es independiente: sus propios candidatos ('candidatos'), su propia prueba ('validacion', ver validar.py), su titular+reservas y sus destinos. Lo recorre todo la GitHub Action semanal (.github/workflows/vigia.yml).",
   "tareas": [
     {
       "id": "hellotalk-corrector",
@@ -15,14 +15,19 @@
     {
       "id": "traduccion-lotes",
       "proyecto": "dhexen__ani-web-arr",
-      "descripcion": "Traduce subtítulos por lotes de ~80 frases (ani-web-arr/traducir.py y hellotalk/traductor.ts): contexto largo y velocidad.",
+      "descripcion": "Traduce los subtítulos de ani-web por lotes de ~80 frases. Lo hace el buzón de hellotalk en Vercel (/api/traducir, src/lib/traductor.ts): contexto largo y velocidad (Vercel corta a los 55 s).",
       "perfil": "traduccion",
-      "excluir": [],
+      "excluir": [
+        "lite",
+        "gpt-oss-20b",
+        "gemini"
+      ],
       "destinos": [
         {
-          "tipo": "json",
-          "ruta": "~/.ani-web.json",
-          "clave": "traducir_modelos"
+          "tipo": "constante",
+          "proyecto": "dhexen__hellotalk",
+          "fichero": "src/lib/traductor.ts",
+          "nombre": "POR_DEFECTO"
         }
       ],
       "candidatos": {
@@ -30,18 +35,22 @@
           "openai/gpt-oss-120b",
           "nvidia/nemotron-3-ultra-550b-a55b:free"
         ],
-        "max_evaluar": 8
+        "max_evaluar": 6
       },
       "validacion": {
         "tipo": "texto_referencia",
         "casos": "validacion/traduccion-en-es.json",
         "consigna": "Traduce al español cada línea de subtítulo, sin añadir ni omitir nada.",
-        "lote": 40,
-        "minimo_similitud": 0.9,
-        "minimo_exacto": 0.0
+        "lote": 80,
+        "minimo_similitud": 0.65,
+        "minimo_exacto": 0.0,
+        "max_segundos_lote": 45,
+        "_casos": "En este repo. 200 frases de 5 charlas TED (corpus TED2020 de OPUS, traducción humana), en bloques de 40 seguidas. Se crea con crear_casos.py.",
+        "_lote": "80 frases por petición, como ani-web: 3 peticiones por modelo (OpenRouter da 50 al día para toda la cuenta). Vercel corta a los 55 s, de ahí el máximo de 45 s por lote."
       },
       "min_aplicar": 3,
-      "_casos": "Pon en ani-web-arr/validacion/traduccion-en-es.json un texto largo en inglés con su traducción buena: [{\"entrada\":\"...\",\"esperado\":\"...\"}, ...]. Mientras no exista, la tarea sale SIN VALIDAR."
+      "_excluir": "Lo que el buzón no puede usar: gpt-oss-20b es el titular del corrector de hellotalk, Gemini tiene cupo de 20 al día que necesita la web y los «lite» traducen mal.",
+      "_destinos": "Si en Vercel está puesta ANI_WEB_MODELOS, manda ella y este cambio no se nota: tiene que estar sin poner."
     },
     {
       "id": "kanji-srs-gemini",
@@ -58,5 +67,5 @@
     "openrouter",
     "groq"
   ],
-  "_pendiente": "traducir.py (BANQUILLO) y grader.ts (PEDIDO) fijan modelos en el código; no se reescriben solos: el vigía los avisa en el informe si difieren."
+  "_pendiente": "ani-web-arr/traducir.py (BANQUILLO) fija en el código el banquillo propio, que solo se usa con claves puestas en Ajustes; el vigía no lo toca."
 }

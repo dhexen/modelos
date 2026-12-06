@@ -1,87 +1,49 @@
-# Guía paso a paso: lo que tienes que hacer tú
+# Guía: lo que tienes que hacer tú
 
-Todo se hace en el PC Linux donde están las carpetas de los proyectos juntas (`~/tablero-agente/repos/dhexen__*`) y desde la carpeta de **este repo** (`modelos`):
+El vigía corre en GitHub Actions, en este repo (`dhexen/modelos`), cada lunes a las 06:11 UTC. No hace falta ningún PC encendido.
 
+## 1. Las frases de prueba
+
+**Ya están hechas.** `validacion/traduccion-en-es.json` tiene 200 frases de 5 charlas TED con su traducción humana al español (corpus TED2020 de opus.nlpl.eu, en bloques de 40 frases seguidas para que tengan contexto). No hay que hacer nada.
+
+Si algún día quieres probar con subtítulos de anime de verdad (un episodio con pistas oficiales en inglés y en español), se rehacen con `crear_casos.py`:
 ```sh
-cd ~/tablero-agente/repos/dhexen__modelos
-git pull          # trae esta rama/PR ya fusionada
-python3 --version # cualquier 3.9+ vale; no hay que instalar nada
+ffmpeg -i ep01.mkv -map 0:s:0 en.srt     # la pista inglesa (mira cuál es con ffprobe)
+ffmpeg -i ep01.mkv -map 0:s:1 es.srt     # la española
+python3 crear_casos.py --en en.srt --es es.srt --max 200 --salida validacion/traduccion-en-es.json
 ```
 
-## 1. El fichero de casos de ani-web (texto largo inglés + español verificado)
+## 2. Los secretos del repo
 
-**Dónde va:** `~/tablero-agente/repos/dhexen__ani-web-arr/validacion/traduccion-en-es.json` (crea la carpeta `validacion`). No me lo mandes: **no lo escribes a mano**; el script `crear_casos.py` lo genera a partir de dos ficheros. 
+En GitHub: **dhexen/modelos → Settings → Secrets and variables → Actions → New repository secret**.
 
-**De dónde sacar el texto (de mejor a peor):**
+| Secreto | De dónde sale | Si falta |
+|---|---|---|
+| `OPENROUTER_API_KEY` | <https://openrouter.ai/keys> (o la misma que hellotalk) | No se prueba nada de OpenRouter |
+| `GROQ_API_KEY` | <https://console.groq.com/keys> (o la misma que hellotalk) | No se ve ni se prueba nada de Groq |
+| `HELLOTALK_TOKEN` | El token del punto 3 | Solo informe: no se cambia nada |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Los mismos que tiene hellotalk en sus secretos | El informe sale solo en la Action |
 
-1. **Un episodio tuyo con pista de subtítulos oficial en inglés y en español** (hecha por personas, no por IA). Es lo ideal porque es justo el tipo de texto que traduce ani-web. Extraer las pistas:
-   ```sh
-   ffprobe -v error -show_entries stream=index:stream_tags=language,title -select_streams s ep01.mkv   # ver pistas
-   ffmpeg -i ep01.mkv -map 0:s:0 en.srt     # 0:s:0 = primera pista de subtítulos; cambia el número a la inglesa
-   ffmpeg -i ep01.mkv -map 0:s:1 es.srt     # y a la española
-   ```
-   Si los subtítulos son ASS, `ffmpeg` los convierte a `.srt` por la extensión. Debe ser **el mismo vídeo** en las dos pistas.
-2. **Charlas TED**: en <https://opus.nlpl.eu> (corpus «TED2020», par `en-es`) se descarga en formato «Moses»: dos ficheros de texto, línea a línea alineados. Traducción humana y limpia, pero no es lenguaje de anime.
-3. **Subtítulos de una película** del corpus OpenSubtitles (también en opus.nlpl.eu, par `en-es`): hechos por aficionados, alineación imperfecta.
+Con las mismas claves que hellotalk, el cupo gratis se comparte con la web. Una tirada gasta como mucho 18 de las 50 peticiones diarias de OpenRouter, y solo los lunes.
 
-**No uses** como «verdad» el español que ya genera ani-web (sería medirse contra sí mismo) ni traducciones automáticas.
+## 3. El token para escribir en hellotalk
 
-**Cómo «subirlo» a esa dirección: no se sube nada.** Esa ruta es una carpeta de este mismo PC Linux y el vigía la lee desde ahí; `crear_casos.py` crea la carpeta y el JSON él solo (si omites `--salida`, ya escribe justo en esa ruta). Lo único que puede hacer falta es llevar **al PC** los ficheros de origen (`en.srt`/`es.srt` o los `.txt`), según dónde los tengas:
+La Action necesita permiso para hacer commit en `dhexen/hellotalk`. El token automático de GitHub solo vale para este repo, así que hay que crear uno:
 
-- **Ya están en este PC** (el episodio, o lo descargado de OPUS): no hay que mover nada, usa su ruta en `--en` y `--es` (arrastrar el fichero a la terminal pega su ruta).
-- **Están en otro ordenador de tu red** (p. ej. el Windows): desde ese ordenador, `scp en.srt es.srt dhexen@IP_DEL_PC:~/` (si el PC tiene SSH activado; la IP sale de `hostname -I` en el PC). Luego usa `~/en.srt` y `~/es.srt`.
-- **Sin SSH**: pásalos con un pendrive o con Google Drive/Dropbox (descárgalos en el PC) y usa la ruta donde queden, p. ej. `~/Descargas/en.srt`.
+1. <https://github.com/settings/personal-access-tokens/new> (fine-grained token).
+2. Nombre: `vigia-modelos`. Caducidad: la que quieras (al caducar, el vigía avisa por correo de que no puede hacer push).
+3. **Repository access → Only select repositories → `dhexen/hellotalk`**.
+4. **Permissions → Repository permissions → Contents: Read and write**. Nada más.
+5. Copia el token y guárdalo como secreto `HELLOTALK_TOKEN` en `dhexen/modelos`.
 
-Comprueba que están: `ls ~/en.srt ~/es.srt` (o la ruta que uses).
+## 4. Comprobar `ANI_WEB_MODELOS` en Vercel
 
-**Generar el JSON:**
-```sh
-# con subtítulos (se emparejan por tiempo):
-python3 crear_casos.py --en ~/en.srt --es ~/es.srt --max 200   # escribe en ani-web-arr/validacion/
-# o con dos ficheros de texto con las mismas líneas (TED):
-python3 crear_casos.py --en ~/en.txt --es ~/es.txt --max 200
-```
-Comprueba que existe: `ls -l ../dhexen__ani-web-arr/validacion/`. **Hacer commit en el repo de ani-web es opcional** (el vigía solo necesita el fichero en esa carpeta de este PC); si quieres guardarlo en git: `cd ../dhexen__ani-web-arr && git add validacion && git commit -m "Casos de validación en-es"`.
+El vigía cambia la lista `POR_DEFECTO` del código de hellotalk. Si en Vercel (proyecto hellotalk → Settings → Environment Variables) hay una variable **`ANI_WEB_MODELOS`**, manda ella y el cambio del vigía no se nota. Si existe, bórrala.
 
-Qué comprobar: el script dice cuántas parejas descarta y cuántas quedan; abre el JSON y mira ~10 frases al azar. **200 frases** son suficientes y gastan poco cupo (5 peticiones por modelo). Con menos de 50 avisa de que es poco fiable.
+## 5. Primera prueba a mano
 
-## 2. El cron único y las claves
+**Actions → «Vigía de modelos» → Run workflow**:
+- Con **«Aplicar» desmarcado**: solo prueba los modelos y deja el informe en el resumen de la ejecución. Hazlo así la primera vez.
+- Con «Aplicar» marcado (lo que hace cada lunes): si 3 modelos aprueban, cambia `POR_DEFECTO` en hellotalk, hace push y te manda el correo.
 
-**En qué proyecto:** en este, `modelos`. Es el único cron; recorre todos los proyectos desde aquí.
-
-**Las claves** van en un fichero `.env` dentro de `modelos` (ignorado por git, no se sube):
-```sh
-cp .env.example .env
-nano .env        # rellena OPENROUTER_API_KEY y GROQ_API_KEY
-chmod 600 .env
-```
-Las claves las creas en <https://openrouter.ai/keys> y <https://console.groq.com/keys>. Puedes reutilizar las mismas que ya usa hellotalk (están en su `.env`), pero el cupo gratis se **comparte** con la web.
-
-**Instalar el cron** (lunes a las 07:00; una sola línea en tu crontab):
-```sh
-./cron/instalar-cron.sh
-crontab -l       # debe aparecer: 0 7 * * 1 /…/modelos/cron/vigia-semanal.sh
-```
-El cron carga `.env`, ejecuta `vigia.py --aplicar` y escribe `informes/ultimo.md` (último informe) e `informes/cron.log`. Para quitarlo: `crontab -e` y borra esa línea. Si el PC está apagado el lunes a esa hora, no corre ese día.
-
-**Antes de fiarte del cron, prueba a mano:**
-```sh
-set -a; . ./.env; set +a
-python3 vigia.py --tarea traduccion-lotes     # simulación: valida modelos (gasta cupo) y muestra qué escribiría
-cat informes/ultimo.md
-python3 vigia.py --tarea traduccion-lotes --aplicar   # solo cuando el informe te convenza
-```
-Las pruebas se cachean 5 días: repetirlo enseguida no gasta más.
-
-## 3. hellotalk: no hay que conectar nada
-
-Lo que te pedí antes («conectar `npm run muestra`») **ya no hace falta**: al mirar el repo de hellotalk he visto que ya tiene su propia vigilancia diaria (`npm run vigia`, en GitHub Actions) que mide sobre sus 100 frases congeladas y comparte cupo con la web. Duplicarla desde aquí gastaría ese cupo. Así que en `proyectos.json` la tarea `hellotalk-corrector` está marcada `delegado`: el vigía central la lista en el informe y no toca nada. No tienes que hacer nada con ella.
-
-## 4. Dónde aplica los modelos de ani-web (`traducir_modelos`)
-
-ani-web lee la lista de modelos de traducción del ajuste **`traducir_modelos`** de `~/.ani-web.json` (los ajustes de ese PC; lista separada por comas, ver `server.py`/`traducir.py`). El vigía escribe ahí titular, reserva 1 y reserva 2 y conserva el resto de ajustes. Si el fichero no existe (ani-web nunca se ha ejecutado en ese PC) **no lo crea**.
-
-- Si ani-web lo usas en **otro PC** (p. ej. Windows), el cron de Linux no puede escribir allí: instala este mismo repo y el cron en ese PC, o copia a mano la línea que sale en el informe a su `~/.ani-web.json`.
-- Si ese ajuste está vacío, ani-web usa el `BANQUILLO` fijado en `traducir.py`; en cuanto el vigía escriba la lista, manda la lista.
-- Para volver atrás, borra la clave `traducir_modelos` de `~/.ani-web.json`.
-- No se hace commit de este cambio: el fichero está fuera de cualquier repo.
+En el informe, cada modelo probado sale con su similitud, los segundos por lote y ✔ o ✘. Para volver atrás un cambio, revierte el commit «Vigía de modelos: …» en hellotalk.
