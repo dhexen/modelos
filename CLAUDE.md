@@ -16,6 +16,7 @@ Lo aprendido en tareas anteriores de este repo (lo apunta el agente del tablero 
 
 - Los proyectos hermanos viven en ../dhexen__* respecto a este repo; el vigía los lee y escribe por ruta relativa, y su .env real no está en git (solo .env.example).
 - En este equipo el Python es 3.14: los tests se lanzan con `python3 -m unittest discover -s tests`.
+- La validación (validar.py) llama a OpenRouter/Groq y necesita OPENROUTER_API_KEY / GROQ_API_KEY en el entorno; sin ellas los modelos salen como no aprobados y no se aplica nada.
 <!-- notas del agente: fin -->
 
 <!-- modelos: inicio (lo mantiene el agente del tablero) -->
