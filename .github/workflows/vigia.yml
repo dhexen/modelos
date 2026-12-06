@@ -1,22 +1,22 @@
 # El vigía de modelos (vigia.py): cada lunes busca modelos de IA gratuitos, los
-# prueba con la tarea de cada proyecto (para ani-web: traducir las 200 frases TED
-# de validacion/traduccion-en-es.json) y, si hay 3 que aprueban, pone titular +
-# 2 reservas en el proyecto que los usa con un commit directo. Hoy:
-#   · hellotalk/src/lib/traductor.ts → POR_DEFECTO (el buzón que traduce ani-web).
-# Vercel vuelve a publicar hellotalk solo al llegar el commit.
+# prueba con la prueba de cada tarea de proyectos.json y publica en elegidos.json
+# titular + 2 reservas de las que tienen 3 aprobados. No escribe en ningún otro
+# repo: cada proyecto lee elegidos.json por su cuenta (y usa su lista de siempre
+# si no puede), así que no hace falta ningún token de otros proyectos.
+#
+# Los proyectos lo leen de:
+#   https://raw.githubusercontent.com/dhexen/modelos/main/elegidos.json
+# (por eso este repo es público; las claves van como secretos, no en el código).
 #
 # Los lunes a las 06:11 UTC: después de la vigía diaria de hellotalk (05:23),
 # con el cupo del día recién puesto a cero y nadie estudiando.
 #
 # A mano: pestaña Actions → «Vigía de modelos» → «Run workflow» (con
-# «aplicar» desmarcado solo hace el informe, sin tocar hellotalk).
+# «publicar» desmarcado solo hace el informe).
 #
 # Secretos del repo (Settings → Secrets and variables → Actions):
-#   OPENROUTER_API_KEY, GROQ_API_KEY   los que falten, ese proveedor no se mide
-#   HELLOTALK_TOKEN                    token de GitHub con «Contents: Read and write»
-#                                      solo en dhexen/hellotalk; sin él, solo informe
-#   GMAIL_USER, GMAIL_APP_PASSWORD     los mismos que la vigía de hellotalk; sin
-#                                      ellos el informe sale solo aquí
+#   OPENROUTER_API_KEY, GROQ_API_KEY   el que falte, ese proveedor no se prueba
+#   GMAIL_USER, GMAIL_APP_PASSWORD     sin ellos el informe sale solo aquí
 # Correo solo si cambia algún modelo o hay avisos.
 
 name: Vigía de modelos
@@ -24,8 +24,8 @@ name: Vigía de modelos
 on:
   workflow_dispatch:
     inputs:
-      aplicar:
-        description: "Aplicar los modelos elegidos (commit en hellotalk)"
+      publicar:
+        description: "Publicar los modelos elegidos en elegidos.json"
         type: boolean
         default: true
   schedule:
@@ -36,20 +36,19 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write   # solo para el commit de elegidos.json en este repo
 
 jobs:
   vigia:
     runs-on: ubuntu-latest
-    # Cada modelo son 5 peticiones de 40 frases; uno lento puede tardar minutos.
+    # Cada modelo son 3 peticiones de 80 frases; uno lento puede tardar minutos.
     timeout-minutes: 120
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GMAIL_USER: ${{ secrets.GMAIL_USER }}
       GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-      HELLOTALK_TOKEN: ${{ secrets.HELLOTALK_TOKEN }}
-      APLICAR: ${{ github.event_name == 'schedule' || inputs.aplicar }}
+      PUBLICAR: ${{ github.event_name == 'schedule' || inputs.publicar }}
     steps:
       - uses: actions/checkout@v4
 
@@ -60,23 +59,26 @@ jobs:
       - name: Tests
         run: python -m unittest discover -s tests
 
-      # Los proyectos van en proyectos/<nombre>, con los nombres de proyectos.json.
-      - name: Traer hellotalk
-        if: env.HELLOTALK_TOKEN != '' && env.APLICAR == 'true'
-        run: |
-          git clone --depth 1 "https://x-access-token:${HELLOTALK_TOKEN}@github.com/dhexen/hellotalk.git" proyectos/dhexen__hellotalk
-          git -C proyectos/dhexen__hellotalk config user.name "Vigía de modelos"
-          git -C proyectos/dhexen__hellotalk config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
       - name: Vigilar
         run: |
-          mkdir -p proyectos
-          if [ -d proyectos/dhexen__hellotalk ]; then
-            python vigia.py --base proyectos --aplicar --push --correo
+          if [ "$PUBLICAR" = "true" ]; then
+            python vigia.py --publicar --correo
           else
-            echo "Sin HELLOTALK_TOKEN o sin aplicar: solo informe."
-            python vigia.py --base proyectos --correo
+            python vigia.py --correo
           fi
+
+      - name: Publicar elegidos.json
+        if: env.PUBLICAR == 'true'
+        run: |
+          if git diff --quiet -- elegidos.json; then
+            echo "elegidos.json sin cambios"
+            exit 0
+          fi
+          git config user.name "Vigía de modelos"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add elegidos.json
+          git commit -m "Vigía: modelos elegidos $(date -u +%F)"
+          git push
 
       - name: Informe en el resumen
         if: always()

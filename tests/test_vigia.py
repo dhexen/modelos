@@ -1,11 +1,12 @@
 import json, os, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import vigia
+import vigia, validar
 
 AHORA = time.time()
-def m(id_, prov="openrouter", ctx=128000, razona=True, dias=30):
-    return {"id": id_, "proveedor": prov, "contexto": ctx, "creado": AHORA - dias * 86400, "razona": razona, "texto": True}
+def m(id_, prov="openrouter", ctx=128000, razona=True, dias=30, entrada=("text",), salida=("text",)):
+    return {"id": id_, "proveedor": prov, "contexto": ctx, "creado": AHORA - dias * 86400, "razona": razona,
+            "entrada": list(entrada), "salida": list(salida)}
 
 CAT = [m("a/big-400b:free"), m("b/mid-120b:free"), m("c/small-8b:free"), m("c/x-lite-500b:free"),
        m("openai/gpt-oss-120b", "groq"), m("llama-3.3-70b-versatile", "groq"), m("z/embed-1b:free")]
@@ -26,15 +27,6 @@ class Tests(unittest.TestCase):
         self.assertEqual(ids[0], "a/big-400b:free")
         self.assertEqual({x["proveedor"] for x in top}, {"openrouter", "groq"})
 
-    def test_aplicar_env(self):
-        with tempfile.TemporaryDirectory() as d:
-            f = Path(d) / ".env"
-            f.write_text("A=1\nCLAVE=viejo   # nota\n")
-            ok, _ = vigia.aplicar_env({"clave": "CLAVE"}, f, ["x", "y"])
-            self.assertTrue(ok)
-            self.assertEqual(f.read_text(), "A=1\nCLAVE=x,y   # nota\n")
-            self.assertFalse(vigia.aplicar_env({"clave": "CLAVE"}, f, ["x", "y"])[0])
-            self.assertFalse(vigia.aplicar_env({"clave": "OTRA"}, f, ["x"])[0])
 
     def test_ranking_sin_diminutos_ni_opacos_arriba(self):
         cat = [m("liquid/lfm-3-1.7b:free"), m("rara/opaco:free"), m("b/mid-120b:free"), m("x/toolcall:free")]
@@ -44,43 +36,59 @@ class Tests(unittest.TestCase):
         self.assertNotIn("x/toolcall:free", ids)          # no es para texto libre
         self.assertEqual(ids[0], "b/mid-120b:free")       # el de tamaño conocido gana al opaco
 
-    def test_aplicar_constante(self):
-        with tempfile.TemporaryDirectory() as d:
-            f = Path(d) / "t.ts"
-            f.write_text('import x;\n\nconst POR_DEFECTO = "a/viejo,b/viejo:free";\nconst OTRA = "z";\n')
-            ok, msg = vigia.aplicar_constante({"nombre": "POR_DEFECTO"}, f, ["x/1", "y/2:free"])
-            self.assertTrue(ok, msg)
-            self.assertEqual(f.read_text(), 'import x;\n\nconst POR_DEFECTO = "x/1,y/2:free";\nconst OTRA = "z";\n')
-            self.assertFalse(vigia.aplicar_constante({"nombre": "POR_DEFECTO"}, f, ["x/1", "y/2:free"])[0])
-            self.assertFalse(vigia.aplicar_constante({"nombre": "NO_ESTA"}, f, ["x"])[0])
+    def test_cada_tarea_su_tipo_de_ia(self):
+        cat = [m("a/texto-120b:free"), m("b/pinta-30b:free", salida=("image",)),
+               m("c/mira-90b:free", entrada=("text", "image")), m("whisper-large-v3", "groq", entrada=("audio",))]
+        texto = {"perfil": "general"}
+        imagen = {"perfil": "general", "salida": ["image"]}
+        ver = {"perfil": "general", "entrada": ["text", "image"]}
+        self.assertEqual({x["id"] for x in cat if vigia.apto(x, texto)}, {"a/texto-120b:free", "c/mira-90b:free"})
+        self.assertEqual([x["id"] for x in cat if vigia.apto(x, imagen)], ["b/pinta-30b:free"])
+        self.assertEqual([x["id"] for x in cat if vigia.apto(x, ver)], ["c/mira-90b:free"])
+        self.assertEqual(vigia.modalidades_groq("whisper-large-v3"), (["audio"], ["text"]))
 
-    def test_main_aplica_en_hellotalk_y_commitea(self):
-        TS = 'const POR_DEFECTO = "openai/gpt-oss-120b,nvidia/nemotron-3-ultra-550b-a55b:free";\n'
+    def _tirada(self, d, notas, previo=None):
+        """Una tirada de traduccion-lotes con la prueba fingida (nota por modelo) → elegidos.json."""
         cat = CAT + [m("openai/gpt-oss-20b", "groq", dias=1)]
+        fcat = Path(d) / "cat.json"; fcat.write_text(json.dumps(cat))
+        eleg = Path(d) / "elegidos.json"
+        if previo is not None:
+            eleg.write_text(json.dumps(previo))
+        orig = validar.validar
+        validar.validar = lambda clave, cfg, mod, prov, b, **k: {
+            "puntuacion": notas.get(mod, 0.7), "aprobado": notas.get(mod, 0.7) >= 0.65, "segundos_lote": 3}
+        try:
+            vigia.main(["--offline", str(fcat), "--tarea", "traduccion-lotes", "--publicar", "--elegidos", str(eleg)])
+        finally:
+            validar.validar = orig
+        return json.loads(eleg.read_text(encoding="utf-8"))
+
+    def test_publica_titular_y_reservas_por_nota(self):
         with tempfile.TemporaryDirectory() as d:
-            h = Path(d) / "dhexen__hellotalk"
-            (h / "src" / "lib").mkdir(parents=True)
-            (h / "src" / "lib" / "traductor.ts").write_text(TS)
-            for c in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "i"]):
-                subprocess.run(["git", "-C", str(h), *c], check=True)
-            subprocess.run(["git", "-C", str(h), "config", "user.name", "t"], check=True)
-            subprocess.run(["git", "-C", str(h), "config", "user.email", "t@t"], check=True)
-            fcat = Path(d) / "cat.json"; fcat.write_text(json.dumps(cat))
-            base = ["--offline", str(fcat), "--base", d, "--tarea", "traduccion-lotes"]
+            e = self._tirada(d, {"b/mid-120b:free": 0.9, "openai/gpt-oss-120b": 0.8})
+            lista = e["tareas"]["traduccion-lotes"]["modelos"]
+            self.assertEqual(len(lista), 3)
+            self.assertEqual(lista[:2], ["b/mid-120b:free", "openai/gpt-oss-120b"])  # manda la nota
+            self.assertNotIn("openai/gpt-oss-20b", lista)  # el titular del corrector, excluido
+            self.assertNotIn("c/x-lite-500b:free", lista)
+
+    def test_sin_tres_aprobados_se_queda_la_anterior(self):
+        previo = {"tareas": {"traduccion-lotes": {"proyecto": "p", "modelos": ["x/1", "y/2", "z/3"]}}}
+        with tempfile.TemporaryDirectory() as d:
+            e = self._tirada(d, {k["id"]: 0.1 for k in CAT}, previo)  # nadie aprueba
+            self.assertEqual(e["tareas"]["traduccion-lotes"]["modelos"], ["x/1", "y/2", "z/3"])
+
+    def test_sin_publicar_no_escribe(self):
+        with tempfile.TemporaryDirectory() as d:
+            fcat = Path(d) / "cat.json"; fcat.write_text(json.dumps(CAT))
+            eleg = Path(d) / "elegidos.json"
             orig = validar.validar
-            validar.validar = lambda clave, cfg, mod, prov, b, **k: {"puntuacion": 0.7, "aprobado": True, "segundos_lote": 3}
+            validar.validar = lambda *a, **k: {"puntuacion": 0.9, "aprobado": True}
             try:
-                vigia.main(base)  # sin --aplicar: simulación, no toca nada
-                self.assertEqual((h / "src" / "lib" / "traductor.ts").read_text(), TS)
-                vigia.main(base + ["--aplicar"])
+                vigia.main(["--offline", str(fcat), "--tarea", "traduccion-lotes", "--elegidos", str(eleg)])
             finally:
                 validar.validar = orig
-            nuevo = (h / "src" / "lib" / "traductor.ts").read_text()
-            lista = nuevo.split('"')[1].split(",")
-            self.assertEqual(len(lista), 3)
-            self.assertNotIn("openai/gpt-oss-20b", lista)  # el titular del corrector, excluido
-            log = subprocess.run(["git", "-C", str(h), "log", "--oneline"], capture_output=True, text=True).stdout
-            self.assertIn("Vigía de modelos", log)
+            self.assertFalse(eleg.exists())
 
 
 import validar
@@ -121,7 +129,7 @@ class TestValidacion(unittest.TestCase):
             top, filas = vigia.elegir_validado(cat, tarea(3), "/tmp", "t")
         finally:
             validar.validar = orig
-        self.assertEqual([x["id"] for x in top], ["b/mid-120b:free", "openai/gpt-oss-120b"])
+        self.assertEqual([x["id"] for x, _ in top], ["b/mid-120b:free", "openai/gpt-oss-120b"])
         self.assertEqual(len(filas), 3)
 
 

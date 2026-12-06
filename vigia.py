@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
-"""Vigía de modelos gratuitos: busca, puntúa, elige titular + 2 reservas por tarea
-y (con --aplicar) los escribe en los proyectos. Solo biblioteca estándar.
-Lo lanza cada semana la GitHub Action .github/workflows/vigia.yml (ver GUIA.md).
+"""Vigía de modelos gratuitos: busca, prueba y elige titular + 2 reservas para cada tarea de
+proyectos.json, y (con --publicar) los deja en elegidos.json, que los proyectos leen por su cuenta.
+Este repo no escribe en ningún otro: cada proyecto decide si lee la lista y qué hace si no puede.
+Solo biblioteca estándar. Lo lanza cada lunes la GitHub Action .github/workflows/vigia.yml.
 
-  python3 vigia.py                 # informe, no toca nada
-  python3 vigia.py --aplicar       # reescribe los destinos y hace commit en cada proyecto tocado
-  python3 vigia.py --aplicar --push --correo   # lo que hace la Action
-  python3 vigia.py --offline f.json  # usa un catálogo guardado (pruebas)
+  python3 vigia.py                      # informe, no toca nada
+  python3 vigia.py --publicar --correo  # lo que hace la Action
+  python3 vigia.py --tarea ID           # solo esa tarea
+  python3 vigia.py --offline f.json     # catálogo guardado (pruebas)
+
+Cada tarea es independiente (ver proyectos.json y README):
+  · qué tipo de IA necesita: `entrada` y `salida` (["text"], ["image"], ["text","image"]…);
+  · cómo se prueba y contra qué se mide: su propia `validacion` (validar.py);
+  · qué modelos no valen (`excluir`), cuáles probar siempre (`candidatos.fijos`) y cuántos.
+Sin `validacion` solo sale en el informe: nunca se publica una lista que nadie ha probado.
 """
-import argparse, json, os, re, smtplib, subprocess, sys, time, urllib.request
+import argparse, json, os, re, smtplib, sys, time, urllib.request
 from email.message import EmailMessage
 import validar
 from datetime import datetime, timezone
@@ -16,12 +23,14 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent
-PERFILES = {  # pesos de cada criterio (0-1 ya normalizado)
+ELEGIDOS = AQUI / "elegidos.json"
+PERFILES = {  # pesos de cada criterio (0-1 ya normalizado) para decidir a quién probar primero
     "precision": {"tamano": 0.45, "reciente": 0.25, "contexto": 0.10, "razona": 0.20},
     "traduccion": {"tamano": 0.25, "reciente": 0.15, "contexto": 0.40, "razona": 0.0, "rapido": 0.20},
+    "general": {"tamano": 0.30, "reciente": 0.50, "contexto": 0.20},
 }
-# ids de OpenRouter que no son para texto-a-texto o no sirven como corrector/traductor
-NO_VALEN = re.compile(r"(embed|vision|-vl\b|audio|image|moderat|guard|router|whisper|tts|tool-?call)", re.I)
+# Lo que no es un modelo para usar tal cual, sea cual sea la modalidad.
+NO_VALEN = re.compile(r"(embed|moderat|guard|router|rerank|tool-?call)", re.I)
 
 
 def get_json(url, cabeceras=None):
@@ -34,13 +43,25 @@ def catalogo_openrouter():
     out = []
     for m in get_json("https://openrouter.ai/api/v1/models")["data"]:
         p = m.get("pricing", {})
-        if not (str(p.get("prompt")) in ("0", "0.0") and str(p.get("completion")) in ("0", "0.0")):
+        if not all(str(p.get(k, "0")) in ("0", "0.0") for k in ("prompt", "completion", "image", "request")):
             continue
+        arq = m.get("architecture") or {}
         out.append({"id": m["id"], "proveedor": "openrouter", "contexto": m.get("context_length") or 0,
                     "creado": m.get("created") or 0,
                     "razona": "reasoning" in (m.get("supported_parameters") or []),
-                    "texto": "text" in (m.get("architecture", {}).get("output_modalities") or ["text"])})
+                    "entrada": arq.get("input_modalities") or ["text"],
+                    "salida": arq.get("output_modalities") or ["text"]})
     return out
+
+
+def modalidades_groq(id_):
+    """Groq no publica modalidades: se deducen del nombre."""
+    i = id_.lower()
+    if "whisper" in i:
+        return ["audio"], ["text"]
+    if "tts" in i or "playai" in i:
+        return ["text"], ["audio"]
+    return ["text"], ["text"]
 
 
 def catalogo_groq():
@@ -50,9 +71,10 @@ def catalogo_groq():
     out = []
     for m in get_json("https://api.groq.com/openai/v1/models", {"Authorization": f"Bearer {llave}"})["data"]:
         if m.get("active", True):
+            ent, sal = modalidades_groq(m["id"])
             out.append({"id": m["id"], "proveedor": "groq", "contexto": m.get("context_window") or 0,
                         "creado": m.get("created") or 0, "razona": "oss" in m["id"] or "qwen" in m["id"],
-                        "texto": True})
+                        "entrada": ent, "salida": sal})
     return out
 
 
@@ -94,12 +116,19 @@ def compatible(m):
     return m["id"].endswith(":free") if m["proveedor"] == "openrouter" else "/" in m["id"]
 
 
+def apto(m, tarea):
+    """¿Sirve este modelo para ESTA tarea? Enrutable, con las modalidades que pide y sin excluir."""
+    ent, sal = tarea.get("entrada", ["text"]), tarea.get("salida", ["text"])
+    if not (compatible(m) and set(ent) <= set(m["entrada"]) and set(sal) <= set(m["salida"])):
+        return False
+    if NO_VALEN.search(m["id"]) or any(e.lower() in m["id"].lower() for e in tarea.get("excluir", [])):
+        return False
+    return "text" not in ent or m["contexto"] >= tarea.get("contexto_minimo", 8000)
+
+
 def elegir(catalogo, tarea, ahora=None):
-    """Titular + 2 reservas, de proveedores distintos cuando se puede (un cupo agotado no tumba a los tres)."""
-    excl = [e.lower() for e in tarea.get("excluir", [])]
-    ok = [m for m in catalogo if m["texto"] and compatible(m) and not NO_VALEN.search(m["id"])
-          and not any(e in m["id"].lower() for e in excl) and m["contexto"] >= 8000]
-    ranking = puntuar(ok, tarea["perfil"], ahora)
+    """Sin prueba: titular + 2 reservas por puntuación, de proveedores distintos si se puede. Solo informe."""
+    ranking = puntuar([m for m in catalogo if apto(m, tarea)], tarea.get("perfil", "general"), ahora)
     top, vistos = [], set()
     for m in ranking:  # primero uno por proveedor, luego se rellena
         if m["proveedor"] not in vistos:
@@ -113,77 +142,31 @@ def elegir(catalogo, tarea, ahora=None):
     return top[:3]
 
 
+def carpeta_validacion(cfg, base, tarea):
+    """Los casos de texto viven en este repo (validacion/); un comando se ejecuta en la carpeta del proyecto."""
+    return AQUI if cfg.get("tipo") == "texto_referencia" else Path(base) / tarea["proyecto"]
+
+
 def elegir_validado(catalogo, tarea, base, clave, llamar=validar.llamar_modelo):
-    """Preselecciona candidatos (fijos + mejores del ranking), los valida con la prueba DE ESE proyecto
-    y devuelve (top, filas_informe, validado). Solo cuentan los aprobados; los reserva se rellenan por puntuación."""
+    """Candidatos (fijos + mejores del ranking), probados con la prueba DE ESA tarea.
+    Devuelve (top, filas_informe). Solo cuentan los aprobados, ordenados por su nota."""
     cfg = tarea["validacion"]
     carpeta = carpeta_validacion(cfg, base, tarea)
     cand = tarea.get("candidatos", {})
-    por_id = {m["id"]: m for m in catalogo}
+    aptos = [m for m in catalogo if apto(m, tarea)]
+    por_id = {m["id"]: m for m in aptos}
     todos = [por_id[i] for i in cand.get("fijos", []) if i in por_id]
-    ranking = puntuar([m for m in catalogo if compatible(m) and m["texto"] and not NO_VALEN.search(m["id"])
-                       and not any(e.lower() in m["id"].lower() for e in tarea.get("excluir", []))], tarea["perfil"])
-    for m in ranking:  # por id: un fijo y el mismo modelo del ranking son dicts distintos
-        if m["id"] not in {x["id"] for x in todos} and len(todos) < cand.get("max_evaluar", 8):
+    for m in puntuar(aptos, tarea.get("perfil", "general")):  # por id: un fijo y el del ranking son dicts distintos
+        if m["id"] not in {x["id"] for x in todos} and len(todos) < cand.get("max_evaluar", 6):
             todos.append(m)
     filas, buenos = [], []
     for m in todos:
         r = validar.validar(clave, cfg, m["id"], m["proveedor"], carpeta, llamar=llamar)
         filas.append((m, r))
         if r.get("aprobado"):
-            buenos.append((r["puntuacion"], m["puntos"] if "puntos" in m else 0, m))
+            buenos.append((r["puntuacion"], m.get("puntos", 0), m, r))
     buenos.sort(key=lambda x: (-x[0], -x[1]))
-    return [m for _, _, m in buenos[:3]], filas
-
-
-def carpeta_validacion(cfg, base, tarea):
-    """Los casos de texto viven en este repo (validacion/); un comando se ejecuta en la carpeta del proyecto."""
-    return AQUI if cfg.get("tipo") == "texto_referencia" else Path(base) / tarea["proyecto"]
-
-
-def nombre_para_proyecto(m):
-    """Convención de los proyectos: «:free» → OpenRouter; con barra → Groq; sin barra → Gemini."""
-    return m["id"]
-
-
-def aplicar_env(destino, ruta, modelos):
-    if not ruta.exists():
-        return False, f"{ruta} no existe"
-    lineas = ruta.read_text().splitlines(keepends=True)
-    nuevo = ",".join(modelos)
-    for i, l in enumerate(lineas):
-        m = re.match(rf"^(\s*{re.escape(destino['clave'])}\s*=)([^#\n]*?)(\s*(#.*)?)$", l.rstrip("\n"))
-        if m:
-            if m.group(2).strip() == nuevo:
-                return False, "sin cambios"
-            lineas[i] = f"{m.group(1)}{nuevo}{m.group(3)}\n"
-            ruta.write_text("".join(lineas))
-            return True, f"{destino['clave']}={nuevo}"
-    return False, f"{destino['clave']} no está en {ruta.name} (no se crea)"
-
-
-def aplicar_constante(destino, ruta, modelos):
-    """Reescribe `const NOMBRE = "a,b,c";` en un fichero de código (p. ej. POR_DEFECTO de hellotalk)."""
-    if not ruta.exists():
-        return False, f"{ruta} no existe"
-    texto = ruta.read_text(encoding="utf-8")
-    nuevo = ",".join(modelos)
-    patron = re.compile(r"(\bconst\s+" + re.escape(destino["nombre"]) + r"\s*(?::\s*\w+\s*)?=\s*)([\"'])([^\"']*)\2")
-    hallados = patron.findall(texto)
-    if len(hallados) != 1:
-        return False, f"const {destino['nombre']} aparece {len(hallados)} veces en {ruta.name}: no toco nada"
-    if hallados[0][2] == nuevo:
-        return False, "sin cambios"
-    ruta.write_text(patron.sub(lambda m: f"{m.group(1)}{m.group(2)}{nuevo}{m.group(2)}", texto), encoding="utf-8")
-    return True, f"{destino['nombre']} = {nuevo} (antes: {hallados[0][2]})"
-
-
-def etiqueta(d):
-    return d.get("nombre") or d.get("clave")
-
-
-def git(carpeta, *a):
-    return subprocess.run(["git", "-C", str(carpeta), *a], capture_output=True, text=True)
+    return [(m, r) for _, _, m, r in buenos[:3]], filas
 
 
 def mandar_correo(asunto, texto):
@@ -206,88 +189,82 @@ def mandar_correo(asunto, texto):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--aplicar", action="store_true")
-    ap.add_argument("--push", action="store_true", help="tras el commit, git push en cada proyecto tocado")
-    ap.add_argument("--correo", action="store_true", help="manda el informe por Gmail si hay cambios o avisos")
+    ap.add_argument("--publicar", action="store_true", help="escribe elegidos.json con lo que apruebe")
+    ap.add_argument("--correo", action="store_true", help="manda el informe por Gmail si cambia algo o hay avisos")
     ap.add_argument("--offline", help="catálogo JSON guardado en vez de consultar la red")
     ap.add_argument("--tarea", help="ejecutar solo esta tarea (id de proyectos.json)")
-    ap.add_argument("--sin-validar", action="store_true", help="ignora las validaciones: solo heurística")
-    ap.add_argument("--base", default=str(RAIZ), help="carpeta con los proyectos")
+    ap.add_argument("--base", default=str(RAIZ), help="carpeta con los proyectos (para pruebas de tipo comando)")
+    ap.add_argument("--elegidos", default=str(ELEGIDOS), help="dónde se publica la lista")
     a = ap.parse_args(argv)
     cfg = json.loads((AQUI / "proyectos.json").read_text(encoding="utf-8"))
+    ruta_eleg = Path(a.elegidos)
+    elegidos = json.loads(ruta_eleg.read_text(encoding="utf-8")) if ruta_eleg.exists() else {}
+    elegidos.setdefault("tareas", {})
+    hoy = f"{datetime.now(timezone.utc):%Y-%m-%d}"
     avisos = []
     if a.offline:
-        cat = json.loads(Path(a.offline).read_text())
+        cat = json.loads(Path(a.offline).read_text(encoding="utf-8"))
     else:
         cat = []
         for f in (catalogo_openrouter, catalogo_groq):
             try:
                 cat += f()
             except Exception as e:  # un proveedor caído no debe parar el vigía
-                print(f"AVISO: {f.__name__} falló: {e}", file=sys.stderr)
                 avisos.append(f"⚠ {f.__name__} falló: {e}")
         if not cat:
             print("ERROR: sin catálogo; no cambio nada", file=sys.stderr)
             if a.correo:
                 mandar_correo("Vigía de modelos: sin catálogo", "\n".join(avisos) or "Sin catálogo de modelos.")
             return 1
-    informe = [f"# Informe del vigía · {datetime.now(timezone.utc):%Y-%m-%d}", f"{len(cat)} modelos gratuitos vistos.\n", *avisos]
-    tocados, cambios = {}, []
+    informe = [f"# Informe del vigía · {hoy}", f"{len(cat)} modelos gratuitos vistos.\n", *avisos]
+    cambios = []
+    vigentes = {m["id"] for m in cat}
     for t in cfg["tareas"]:
         if a.tarea and t["id"] != a.tarea:
             continue
-        informe.append(f"## {t['id']} ({t['proyecto']})")
+        informe.append(f"## {t['id']} ({t['proyecto']}) · {'+'.join(t.get('entrada', ['text']))} → {'+'.join(t.get('salida', ['text']))}")
         if t.get("delegado"):
-            informe.append(f"- delegado: {t['delegado']} (aquí no se mide ni se escribe nada)")
+            informe.append(f"- delegado: {t['delegado']} (aquí no se mide ni se publica nada)")
             continue
+        previo = elegidos["tareas"].get(t["id"])
+        if previo:  # ¿algún publicado ha desaparecido del catálogo? El proyecto tirará del siguiente
+            idos = [i for i in previo["modelos"] if i not in vigentes]
+            if idos and not a.offline:
+                informe.append(f"- ⚠ ya no están en el catálogo gratuito: {', '.join(idos)}")
         v = t.get("validacion")
-        if v and not a.sin_validar and validar.disponible(v, carpeta_validacion(v, a.base, t)):
-            top, filas = elegir_validado(cat, t, a.base, t["id"])
-            for m, r in filas:
-                estado = "✔" if r.get("aprobado") else ("✘ " + r["error"] if "error" in r else "✘")
-                extra = f" · {r['segundos_lote']} s/lote" if "segundos_lote" in r else ""
-                informe.append(f"  · validado `{m['id']}`: {r.get('puntuacion', 0):.3f}{extra} {estado}")
-            minimo = t.get("min_aplicar", 3)
-            if len(top) < minimo:
-                informe.append(f"- ⚠ solo {len(top)} aprobados (hacen falta {minimo}): no cambio nada")
-                continue
-        else:
-            top = elegir(cat, t)
-            informe.append("- ⚠ SIN VALIDAR (sin prueba configurada o sin sus casos): solo heurística")
-            if v and not a.sin_validar:  # la prueba existe pero no se puede correr: no se toca el proyecto
-                informe.append(f"- ⚠ falta {v.get('casos') or 'el comando de validación'}: no aplico nada")
-                continue
-        for rol, m in zip(["titular", "reserva 1", "reserva 2"], top):
-            informe.append(f"- {rol}: `{m['id']}` ({m['proveedor']}, {m.get('puntos', 0)})")
-        if len(top) < t.get("min_aplicar", 3):
-            informe.append("- ⚠ menos candidatos de los necesarios: no aplico nada")
+        if not v:
+            for rol, m in zip(["titular", "reserva 1", "reserva 2"], elegir(cat, t)):
+                informe.append(f"- {rol} (sin probar): `{m['id']}` ({m['proveedor']}, {m['puntos']})")
+            informe.append("- solo informe: la tarea no tiene prueba, así que no se publica nada")
             continue
-        ids = [nombre_para_proyecto(m) for m in top]
-        for d in t["destinos"]:
-            if not d.get("auto", True):
-                informe.append(f"  · {d['fichero']}: propuesta `{etiqueta(d)}={','.join(ids)}` (auto=false, no se escribe)")
-                continue
-            proy = d.get("proyecto", t["proyecto"])
-            ruta = Path(a.base) / proy / d["fichero"]
-            if not a.aplicar:
-                informe.append(f"  · (simulación) {proy}/{d['fichero']}: {etiqueta(d)}={','.join(ids)}")
-                continue
-            aplicar = aplicar_constante if d.get("tipo") == "constante" else aplicar_env
-            cambio, msg = aplicar(d, ruta, ids)
-            informe.append(f"  · {proy}/{d['fichero']}: {msg}")
-            if cambio:
-                tocados.setdefault(proy, set()).add(d["fichero"])
-                cambios.append(f"{t['id']}: {msg}")
-    for proy, fs in tocados.items():
-        carpeta = Path(a.base) / proy
-        git(carpeta, "add", *sorted(fs))
-        detalle = "\n".join(cambios)
-        r = git(carpeta, "commit", "-m", "Vigía de modelos: modelos gratuitos actualizados\n\n"
-                f"{detalle}\n\nLo hace la Action semanal de dhexen/modelos (vigia.py); el informe está allí.")
-        informe.append(f"- commit en {proy}: {'ok' if r.returncode == 0 else r.stderr.strip()}")
-        if r.returncode == 0 and a.push:
-            r = git(carpeta, "push")
-            informe.append(f"- push en {proy}: {'ok' if r.returncode == 0 else '⚠ ' + r.stderr.strip()[-300:]}")
+        if not validar.disponible(v, carpeta_validacion(v, a.base, t)):
+            informe.append(f"- ⚠ no se puede probar (falta {v.get('casos') or 'el comando'}): no publico nada")
+            continue
+        top, filas = elegir_validado(cat, t, a.base, t["id"])
+        for m, r in filas:
+            estado = "✔" if r.get("aprobado") else ("✘ " + r["error"] if "error" in r else "✘")
+            extra = f" · {r['segundos_lote']} s/lote" if "segundos_lote" in r else ""
+            informe.append(f"  · probado `{m['id']}`: {r.get('puntuacion', 0):.3f}{extra} {estado}")
+        minimo = t.get("min_publicar", 3)
+        if len(top) < minimo:
+            informe.append(f"- ⚠ solo {len(top)} aprobados (hacen falta {minimo}): se queda la lista anterior"
+                           + (f" ({', '.join(previo['modelos'])})" if previo else " (no hay ninguna)"))
+            continue
+        ids = [m["id"] for m, _ in top]
+        for rol, (m, r) in zip(["titular", "reserva 1", "reserva 2"], top):
+            informe.append(f"- {rol}: `{m['id']}` ({m['proveedor']}, nota {r['puntuacion']:.3f})")
+        if not previo or previo["modelos"] != ids:
+            cambios.append(f"{t['id']}: {', '.join(ids)}" + (f" (antes: {', '.join(previo['modelos'])})" if previo else ""))
+        elegidos["tareas"][t["id"]] = {"proyecto": t["proyecto"], "modelos": ids, "probado": hoy,
+                                       "notas": {m["id"]: r["puntuacion"] for m, r in top}}
+    if cambios:
+        informe.append("\n## Cambios\n" + "\n".join(f"- {c}" for c in cambios))
+    if a.publicar:
+        elegidos["_leeme"] = ("Modelos elegidos por el vigía de dhexen/modelos. Por tarea, «modelos» va en orden: "
+                              "titular y reservas. Si una tarea no consigue 3 aprobados, se queda su lista anterior.")
+        elegidos["actualizado"] = hoy
+        ruta_eleg.write_text(json.dumps(elegidos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        informe.append(f"\n(publicado en {ruta_eleg.name})")
     txt = "\n".join(informe) + "\n"
     (AQUI / "informes").mkdir(exist_ok=True)
     (AQUI / "informes" / "ultimo.md").write_text(txt, encoding="utf-8")
