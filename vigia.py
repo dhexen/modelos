@@ -148,6 +148,21 @@ def aplicar_env(destino, ruta, modelos):
     return False, f"{destino['clave']} no está en {ruta.name} (no se crea)"
 
 
+def aplicar_json(destino, ruta, modelos):
+    """Pone «clave»: "a,b,c" en un JSON de ajustes ya existente (no lo crea; conserva el resto de claves)."""
+    if not ruta.exists():
+        return False, f"{ruta} no existe (¿ani-web no se ha ejecutado en este PC?)"
+    datos = json.loads(ruta.read_text())
+    nuevo = ",".join(modelos)
+    if datos.get(destino["clave"]) == nuevo:
+        return False, "sin cambios"
+    datos[destino["clave"]] = nuevo
+    tmp = ruta.with_suffix(ruta.suffix + ".nuevo")
+    tmp.write_text(json.dumps(datos, indent=2, ensure_ascii=False) + "\n")
+    tmp.replace(ruta)
+    return True, f"{destino['clave']}={nuevo}"
+
+
 def git(carpeta, *a):
     return subprocess.run(["git", "-C", str(carpeta), *a], capture_output=True, text=True)
 
@@ -179,6 +194,9 @@ def main(argv=None):
         if a.tarea and t["id"] != a.tarea:
             continue
         informe.append(f"## {t['id']} ({t['proyecto']})")
+        if t.get("delegado"):
+            informe.append(f"- delegado: {t['delegado']} (aquí no se mide ni se escribe nada)")
+            continue
         v = t.get("validacion")
         if v and not a.sin_validar and validar.disponible(v, Path(a.base) / t["proyecto"]):
             top, filas = elegir_validado(cat, t, a.base, t["id"])
@@ -204,6 +222,14 @@ def main(argv=None):
         for d in t["destinos"]:
             if not d.get("auto", True):
                 informe.append(f"  · {d['fichero']}: propuesta `{d['clave']}={','.join(ids)}` (auto=false, no se escribe)")
+                continue
+            if d.get("tipo") == "json":  # ajustes de este PC, fuera de git (p. ej. ~/.ani-web.json)
+                ruta = Path(d["ruta"]).expanduser()
+                if not a.aplicar:
+                    informe.append(f"  · (simulación) {ruta}: {d['clave']}={','.join(ids)}")
+                    continue
+                cambio, msg = aplicar_json(d, ruta, ids)
+                informe.append(f"  · {ruta}: {msg}")
                 continue
             proy = d.get("proyecto", t["proyecto"])
             ruta = Path(a.base) / proy / d["fichero"]

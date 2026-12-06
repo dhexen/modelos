@@ -9,27 +9,8 @@
       "excluir": [
         "lite"
       ],
-      "destinos": [
-        {
-          "tipo": "env",
-          "fichero": ".env.example",
-          "clave": "CORRECTOR_SUPLENTES",
-          "modelos": "todos",
-          "auto": false
-        }
-      ],
-      "candidatos": {
-        "fijos": [
-          "nvidia/nemotron-3-ultra-550b-a55b:free",
-          "openai/gpt-oss-120b"
-        ],
-        "max_evaluar": 6
-      },
-      "validacion": {
-        "tipo": "comando",
-        "comando": [],
-        "_pendiente": "conectar `npm run muestra` de hellotalk (100 frases): debe imprimir en la última línea {\"puntuacion\":0..1,\"aprobado\":bool}"
-      }
+      "destinos": [],
+      "delegado": "hellotalk ya tiene su propia vigilancia diaria (`npm run vigia`, GitHub Actions) que mide sobre sus 100 frases congeladas; duplicarla gastaría el cupo gratis que comparte con la web"
     },
     {
       "id": "traduccion-lotes",
@@ -39,12 +20,9 @@
       "excluir": [],
       "destinos": [
         {
-          "tipo": "env",
-          "proyecto": "dhexen__hellotalk",
-          "fichero": ".env.example",
-          "clave": "ANI_WEB_MODELOS",
-          "modelos": "todos",
-          "crear": false
+          "tipo": "json",
+          "ruta": "~/.ani-web.json",
+          "clave": "traducir_modelos"
         }
       ],
       "candidatos": {

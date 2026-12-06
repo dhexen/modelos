@@ -76,7 +76,7 @@ def evaluar_texto(cfg, modelo, proveedor, base, llamar=llamar_modelo):
 
 
 def evaluar_comando(cfg, modelo, proveedor, base):
-    cmd = [a.replace("{modelo}", modelo).replace("{proveedor}", proveedor) for a in cfg["comando"]]
+    cmd = [a.replace("{modelo}", modelo).replace("{proveedor}", proveedor).replace("{aqui}", str(AQUI)) for a in cfg["comando"]]
     p = subprocess.run(cmd, cwd=base, capture_output=True, text=True, timeout=cfg.get("timeout", 1800))
     if p.returncode != 0:
         raise RuntimeError(f"comando falló ({p.returncode}): {p.stderr.strip()[-200:]}")

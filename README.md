@@ -10,10 +10,12 @@ Vigía común de modelos de IA gratuitos para todos mis proyectos.
 Un solo cron recorre todas las tareas de `proyectos.json`; cada tarea tiene lo suyo: candidatos (`candidatos.fijos` + los mejores del ranking, hasta `max_evaluar`), su `validacion`, su titular + reservas y sus destinos. `--tarea ID` ejecuta una sola.
 
 `validacion.tipo`:
-- `texto_referencia` (ani-web): un texto largo origen + referencia en `validacion/*.json` del proyecto (`[{"entrada","esperado"}]`, ver `validacion/ejemplo-formato.json`). Aprobado = **cobertura 100 %** (vuelven todas las líneas) y similitud >= `minimo_similitud`; `minimo_exacto` sube la exigencia hasta coincidencia literal. Exigir 100 % literal en una traducción suele dejar a todos fuera (hay varias traducciones buenas), por eso el defecto es cobertura total + similitud.
-- `comando` (hellotalk): reutiliza el banco del propio proyecto; la última línea de stdout debe ser `{"puntuacion":0..1,"aprobado":bool}`. Pendiente de conectar con `npm run muestra`.
+- `texto_referencia` (ani-web; se crea con `crear_casos.py`): un texto largo origen + referencia en `validacion/*.json` del proyecto (`[{"entrada","esperado"}]`, ver `validacion/ejemplo-formato.json`). Aprobado = **cobertura 100 %** (vuelven todas las líneas) y similitud >= `minimo_similitud`; `minimo_exacto` sube la exigencia hasta coincidencia literal. Exigir 100 % literal en una traducción suele dejar a todos fuera (hay varias traducciones buenas), por eso el defecto es cobertura total + similitud.
+- `comando`: reutiliza el banco de pruebas de un proyecto; la última línea de stdout debe ser `{"puntuacion":0..1,"aprobado":bool}`. Ahora ninguna tarea lo usa (hellotalk está `delegado` a su propio `npm run vigia`).
 
 Solo aprueban y entran en el top los modelos que pasan; si hay menos de `min_aplicar` (3) no se toca el proyecto. Si la tarea declara prueba pero faltan sus casos, **no se aplica nada** (solo informe). Validar necesita `OPENROUTER_API_KEY` / `GROQ_API_KEY` en el entorno del cron; los resultados se cachean 5 días en `resultados/`.
+
+Qué debes hacer tú, paso a paso: **[GUIA.md](GUIA.md)**.
 
 Tests: `python3 -m unittest discover -s tests`.
 

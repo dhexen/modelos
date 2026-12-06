@@ -1,4 +1,4 @@
-import json, subprocess, sys, tempfile, time, unittest
+import json, os, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import vigia
@@ -48,10 +48,17 @@ class Tests(unittest.TestCase):
             base = ["--offline", str(cat), "--base", d, "--aplicar"]
             vigia.main(base)  # la prueba declarada no tiene casos: no se toca nada
             self.assertEqual((h / ".env.example").read_text(), "CORRECTOR_SUPLENTES=viejo\nANI_WEB_MODELOS=viejo\n")
-            vigia.main(base + ["--sin-validar"])
-            txt = (h / ".env.example").read_text()
-            self.assertIn("ANI_WEB_MODELOS=", txt); self.assertNotIn("ANI_WEB_MODELOS=viejo", txt)
-            self.assertIn("CORRECTOR_SUPLENTES=viejo", txt)  # auto=false
+            casa = Path(d) / "casa"; casa.mkdir()
+            (casa / ".ani-web.json").write_text('{"otra": 1}')
+            viejo, os.environ["HOME"] = os.environ.get("HOME"), str(casa)  # nunca tocar el HOME real
+            try:
+                vigia.main(base + ["--sin-validar"])
+            finally:
+                os.environ["HOME"] = viejo
+            datos = json.loads((casa / ".ani-web.json").read_text())
+            self.assertEqual(datos["otra"], 1)
+            self.assertEqual(len(datos["traducir_modelos"].split(",")), 3)
+            self.assertEqual((h / ".env.example").read_text(), "CORRECTOR_SUPLENTES=viejo\nANI_WEB_MODELOS=viejo\n")  # delegado
 
 
 import validar
@@ -94,3 +101,21 @@ class TestValidacion(unittest.TestCase):
             validar.validar = orig
         self.assertEqual([x["id"] for x in top], ["b/mid-120b:free", "openai/gpt-oss-120b"])
         self.assertEqual(len(filas), 3)
+
+
+class TestCasosYJson(unittest.TestCase):
+    def test_crear_casos_srt(self):
+        import crear_casos
+        en = "1\n00:00:01,000 --> 00:00:03,000\nGood morning.\n\n2\n00:00:04,000 --> 00:00:06,000\n<i>Where is it?</i>\n"
+        es = "1\n00:00:01,100 --> 00:00:03,100\nBuenos días.\n\n2\n00:00:04,100 --> 00:00:06,000\n¿Dónde está?\n"
+        pares = crear_casos.emparejar_subs(crear_casos.leer_subs(en), crear_casos.leer_subs(es))
+        self.assertEqual(pares, [{"entrada": "Good morning.", "esperado": "Buenos días."},
+                                 {"entrada": "Where is it?", "esperado": "¿Dónde está?"}])
+
+    def test_aplicar_json_conserva_claves(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "a.json"
+            self.assertFalse(vigia.aplicar_json({"clave": "k"}, f, ["x"])[0])  # no existe: no lo crea
+            f.write_text('{"otra": 1}')
+            self.assertTrue(vigia.aplicar_json({"clave": "k"}, f, ["x", "y"])[0])
+            self.assertEqual(json.loads(f.read_text()), {"otra": 1, "k": "x,y"})

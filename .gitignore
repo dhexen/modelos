@@ -1,3 +1,4 @@
 informes/
 __pycache__/
 resultados/
+.env
