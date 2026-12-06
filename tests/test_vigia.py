@@ -45,8 +45,13 @@ class Tests(unittest.TestCase):
             for c in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "i"]):
                 subprocess.run(["git", "-C", str(h), *c], check=True)
             cat = Path(d) / "cat.json"; cat.write_text(json.dumps(CAT))
-            self.assertEqual(vigia.main(["--offline", str(cat), "--base", d, "--aplicar"]), 0)
-            self.assertIn("a/big-400b:free", (h / ".env.example").read_text())
+            base = ["--offline", str(cat), "--base", d, "--aplicar"]
+            vigia.main(base)  # la prueba declarada no tiene casos: no se toca nada
+            self.assertEqual((h / ".env.example").read_text(), "CORRECTOR_SUPLENTES=viejo\nANI_WEB_MODELOS=viejo\n")
+            vigia.main(base + ["--sin-validar"])
+            txt = (h / ".env.example").read_text()
+            self.assertIn("ANI_WEB_MODELOS=", txt); self.assertNotIn("ANI_WEB_MODELOS=viejo", txt)
+            self.assertIn("CORRECTOR_SUPLENTES=viejo", txt)  # auto=false
 
 
 import validar
