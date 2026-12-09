@@ -53,5 +53,16 @@
    "segundos_lote": 16.4,
    "aprobado": false
   }
+ },
+ "traduccion-lotes|meta/muse-ember-1.1:free|e2e3f2a56de572ac": {
+  "cuando": 1796849165.0057418,
+  "resultado": {
+   "cobertura": 1.0,
+   "exacto": 0.135,
+   "similitud": 0.8772486983334039,
+   "puntuacion": 0.8772,
+   "segundos_lote": 12.5,
+   "aprobado": true
+  }
  }
 }
