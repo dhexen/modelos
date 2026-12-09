@@ -1,13 +1,13 @@
 # Tablero de modelos. Estados: pendiente, en_curso, revision, hecho.
-updated: 2026-12-06
+updated: 2026-12-09
 tasks:
   - id: T-002
     title: "Vigía: hellotalk, grimorio y ani-web con sus pruebas"
     description: "Añadir al vigía todos los usos de IA de hellotalk (corrector y los demás), el plan táctico del grimorio y la traducción de subtítulos de ani-web (inglés→español y japonés→español), cada uno con su forma de medir los modelos."
     why: "Tener en un solo proyecto la vigilancia de modelos de todos los proyectos que usan IA, en vez de vigías sueltas en cada uno."
-    status: en_curso
+    status: revision
     priority: alta
-    updated: 2026-12-06
+    updated: 2026-12-09
     subtasks:
       - title: "Inventario de usos de IA en hellotalk, grimorio y ani-web"
         status: hecho
