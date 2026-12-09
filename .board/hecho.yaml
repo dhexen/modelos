@@ -1,0 +1,41 @@
+# Tareas hechas hace días (las archiva el agente del tablero). Las vivas están en tasks.yaml.
+tasks:
+  - id: T-001
+    title: "Vigia comun para todos los proyectos"
+    description: "Varios de mis proyectos usan IA para hacer distintas cosas, primero sería detectar entre todos los proyectos para que se usa la IA y luego me gustaría hacer un cron vigia para buscar modelos gratuitos de ia para hacer ese tipo de tareas, encontrar cual son los 3 mejores (titular + 2 reservas) y automaticamente poner esos modelos en los proyectos que los necesite."
+    why: "Cada semana salen modelos nuevos o versiones superiores a lo que se usa y no quiero estar usando un modelo antiguo teniendo una versión mejor o que mi version la quiten y entonces la web daria error."
+    status: hecho
+    updated: 2026-12-06
+    agent: hecho
+    agent_model: sonnet
+    pr: "https://github.com/dhexen/modelos/pull/1"
+    notes: "06-12-2026: rehecho como lista central. La Action de los lunes publica elegidos.json en este repo y cada proyecto lo lee (hellotalk ya lo hace). Falta: secretos, hacer público el repo y fusionar el PR (GUIA.md)."
+    agent_notes: "06/12 12:31 · Terminado. ## Informe\n\n**No hay que subir nada a esa dirección.** `dhexen__ani-web-arr/validacion/` es una carpeta de este mismo PC Linux y el vigía lee el JSON desde ahí. `crear_casos.py` crea la carpeta y el fichero él solo. Solo hay que llevar al PC los ficheros de origen, los `.srt` o `.txt`, y eso depende de dónde los tengas. `GUIA.md` lo explica:\n- **Ya están en el PC:** usa su ruta directamente en `--en` y `--es`.\n- **Están en otro ordenador de tu red:** `scp en.srt es.srt dhexen@IP_DEL_PC:~/`, y la IP sale de `hostname -I` en el PC. Esto requiere SSH activado en el PC.\n- **Sin SSH:** pendrive o Drive/Dropbox, descargando los ficheros en el PC.\n\n**Qué he cambiado.**\n- Si omites `--salida`, `crear_casos.py` escribe por defecto en `dhexen__ani-web-arr/validacion/traduccion-en-es.json`. El comando queda así: `python3 crear_casos.py --en ~/en.srt --es ~/es.srt --max 200`.\n- `GUIA.md` incluye cómo comprobar con `ls` que los ficheros están y que el JSON existe.\n- Hacer commit en el repo de ani-web es opcional. El vigía solo necesita el fichero en esa carpeta. Si quieres guardarlo en git, la guía da los comandos y los lanzas tú. No he tocado el repo de ani-web.\n\n**Comprobado.** Los 9 tests pasan. Probé `crear_casos.py` con dos ficheros de texto de prueba en una carpeta temporal y generó el JSON. No lo he probado con subtítulos reales.\n\n**A revisar.** Las instrucciones de `scp` suponen que el PC tiene SSH activado y que tienes usuario y contraseña. Si no, usa el pendrive o Drive.\n\n(Modelo: sonnet; coste aproximado: 0.90 USD; tokens: 1,7 M (43 k de salida, 1,6 M leídos de caché))\nUso restante: 5 h 89 % (se renueva a las 15:10) · semana 93 % (se renueva el sábado a las 15:00)"
+    agent_cost: 2.5787
+    agent_tokens: 4314392
+    subtasks:
+      - title: "Inventario de usos de IA por proyecto"
+        status: hecho
+      - title: "Vigía: consultar catálogos de modelos gratuitos"
+        status: hecho
+      - title: "Ranking por tarea: titular + 2 reservas"
+        status: hecho
+      - title: "Aplicar modelos elegidos a cada proyecto"
+        status: hecho
+      - title: "Vigía semanal en GitHub Actions (no en el PC Linux)"
+        status: hecho
+        notes: "Cambio pedido el 06-12-2026: .github/workflows/vigia.yml, lunes 06:11 UTC, commit directo en hellotalk y correo solo si cambia algo o hay avisos."
+      - title: "Frases de prueba: 200 de charlas TED"
+        status: hecho
+        notes: "validacion/traduccion-en-es.json (TED2020 de OPUS, 5 bloques de 40). Similitud mínima bajada a 0,65: una traducción buena da ~0,77."
+      - title: "Decidir: cómo llegan los modelos a cada proyecto"
+        status: hecho
+        notes: "Elegido B (06-12-2026): elegidos.json público que cada proyecto lee, en vez de commits del vigía en cada repo con token. hellotalk (buzón de ani-web) lo lee cada hora con POR_DEFECTO de respaldo."
+      - title: "Cada tarea con su tipo de IA y su propia prueba"
+        status: hecho
+        notes: "entrada/salida por tarea (text, image, audio…); validacion texto_referencia o comando del propio proyecto; solo los proyectos que lo necesitan."
+      - title: "Tests y documentación"
+        status: hecho
+      - title: "Poner secretos, hacer público el repo y fusionar el PR (lo haces tú)"
+        status: pendiente
+        notes: "OPENROUTER_API_KEY (la de dragonlance-cloud/.env.escritura), GROQ_API_KEY, GMAIL_USER y GMAIL_APP_PASSWORD. Hacer público dhexen/modelos. Comprobar que ANI_WEB_MODELOS no está en Vercel. Luego Run workflow sin publicar. Ver GUIA.md."
