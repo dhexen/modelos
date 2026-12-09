@@ -66,7 +66,7 @@
           "SUPABASE_SERVICE_ROLE_KEY": "HELLOTALK_SUPABASE_SERVICE_ROLE_KEY"
         },
         "timeout": 3000,
-        "_mide": "Las 100 frases congeladas de la vigía de hellotalk (Supabase: vigia_muestra), con el mismo prompt que la web. Nota = 1 − falsos positivos (frases buenas que da por malas); aprueba con ≤15 % de falsos positivos y ≤5 % de respuestas rotas. Cada frase medida se guarda (vigia_frases): retoma otro día donde lo dejó. Las frases son de alumnos: no salen en la salida (solo la nota)."
+        "_mide": "Las 100 frases congeladas de la vigía de hellotalk más 80 de la ampliación de T-035b (frases de Eri JA→ES, referencias sin verificar y correcciones con un error puesto), en Supabase vigia_muestra, con el mismo prompt que la web y solo lo que la web manda de verdad a la IA. Nota = 1 − la media de falsos positivos (buenas que da por malas) y falsos negativos (errores que da por buenos); aprueba con ≤15 % de falsos positivos, ≤30 % de falsos negativos y ≤5 % de respuestas rotas. Cada frase medida se guarda (vigia_frases): retoma otro día donde lo dejó. Las frases son de alumnos: no salen en la salida (solo la nota)."
       },
       "cupo": {
         "gemini": 6,
