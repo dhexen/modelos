@@ -1,5 +1,5 @@
 # Tablero de modelos. Estados: pendiente, en_curso, revision, hecho.
-updated: 2026-12-09
+updated: 2026-12-10
 tasks:
   - id: T-002
     title: "Vigía: hellotalk, grimorio y ani-web con sus pruebas"
@@ -29,3 +29,15 @@ tasks:
       - title: "Cada proyecto lee su lista de elegidos.json"
         status: en_curso
         notes: "hellotalk hecho (corrector, explicador, buzón; push f4616eb). Grimorio: src/lib/ia.js y scripts/medir-tacticas.mjs en la rama local vigia-central (worktree ../grimorio-vigia), sin commit: falta que el usuario dé el visto bueno para commit/push a master."
+  - id: T-003
+    title: "Pasar los tests en cada cambio"
+    description: "Los tests de tests/ solo corren en la Action diaria: que corran también en cada pull request, sin llamar a ningún modelo ni gastar cupo. Flujo: .github/workflows/comprobar.yml en cada pull request y push (sin contar .board/) con lo rápido; lo de navegador, de noche. Siempre con datos de prueba, nunca contra la base o los servicios de producción. El modelo a copiar es el de hellotalk (T-040)."
+    why: "Hoy no se ejecuta ninguna prueba en GitHub al subir un cambio: un fallo puede llegar a Hecho (y publicarse) sin que nadie lo vea."
+    status: pendiente
+    priority: baja
+    area: pruebas
+    created: 2026-12-10
+    updated: 2026-12-10
+    subtasks:
+      - title: "Tests y sintaxis en cada pull request"
+        status: pendiente
