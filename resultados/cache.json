@@ -33,24 +33,24 @@
   }
  },
  "traduccion-lotes|nvidia/nemotron-3-ultra-550b-a55b:free|e2e3f2a56de572ac": {
-  "cuando": 1796753524.685182,
+  "cuando": 1797387347.9148989,
   "resultado": {
    "cobertura": 1.0,
    "exacto": 0.115,
-   "similitud": 0.8776749432775517,
-   "puntuacion": 0.8777,
-   "segundos_lote": 28.5,
+   "similitud": 0.8768483070723577,
+   "puntuacion": 0.8768,
+   "segundos_lote": 25.9,
    "aprobado": true
   }
  },
  "traduccion-ja-es|meta/muse-ember-1.1:free|676b9406e24b7b15": {
-  "cuando": 1796753581.8502805,
+  "cuando": 1797387451.2489653,
   "resultado": {
    "cobertura": 1.0,
-   "exacto": 0.005,
-   "similitud": 0.5926731222135182,
-   "puntuacion": 0.5927,
-   "segundos_lote": 16.4,
+   "exacto": 0.01,
+   "similitud": 0.5983174771358994,
+   "puntuacion": 0.5983,
+   "segundos_lote": 29.8,
    "aprobado": false
   }
  },
