@@ -64,5 +64,27 @@
    "segundos_lote": 12.5,
    "aprobado": true
   }
+ },
+ "traduccion-lotes|recursive/flint-v1.1:free|e2e3f2a56de572ac": {
+  "cuando": 1797514568.7703001,
+  "resultado": {
+   "cobertura": 1.0,
+   "exacto": 0.1,
+   "similitud": 0.8569488952053423,
+   "puntuacion": 0.8569,
+   "segundos_lote": 845.7,
+   "aprobado": false
+  }
+ },
+ "traduccion-ja-es|recursive/flint-v1.1:free|676b9406e24b7b15": {
+  "cuando": 1797516961.0710747,
+  "resultado": {
+   "cobertura": 1.0,
+   "exacto": 0.01,
+   "similitud": 0.5776584786485056,
+   "puntuacion": 0.5777,
+   "segundos_lote": 792.4,
+   "aprobado": false
+  }
  }
 }
