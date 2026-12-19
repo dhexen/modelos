@@ -86,5 +86,16 @@
    "segundos_lote": 792.4,
    "aprobado": false
   }
+ },
+ "traduccion-lotes|prime-intellect/intellect-4:free|e2e3f2a56de572ac": {
+  "cuando": 1797681923.1195483,
+  "resultado": {
+   "cobertura": 0.6,
+   "exacto": 0.09,
+   "similitud": 0.533957730028614,
+   "puntuacion": 0.534,
+   "segundos_lote": 202.2,
+   "aprobado": false
+  }
  }
 }
