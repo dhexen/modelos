@@ -17,10 +17,10 @@ El estado del proyecto vive en `.board/tasks.yaml`. Es la única fuente de verda
 - Cada tarea lleva `description` y `why`. Al terminar de implementar, ponla en `status: revision`, no en `hecho`.
 - Estados válidos: `pendiente`, `en_curso`, `revision`, `hecho`. Actualiza `updated` en cada cambio.
 
-<!-- notas del agente: inicio (las mantiene el agente del tablero) -->
+<!-- notas del agente: inicio (se editan a mano) -->
 ## Notas del agente
 
-Lo aprendido en tareas anteriores de este repo (lo apunta el agente del tablero al acabar cada tarea; si algo está mal, bórralo sin más).
+Lo aprendido en tareas anteriores de este repo; si algo está mal, bórralo sin más.
 
 - El vigía corre en GitHub Actions (.github/workflows/vigia.yml), NO en el PC Linux: decisión del usuario (06-12-2026). La Action clona los proyectos que toca en proyectos/<nombre> (--base proyectos); en local, por defecto son ../dhexen__*.
 - Los casos de validación de texto viven en validacion/ de este repo, no en el proyecto.
@@ -32,7 +32,7 @@ Lo aprendido en tareas anteriores de este repo (lo apunta el agente del tablero 
 - El vigía no tiene lista de japonés en ani-web aún: el buzón de hellotalk ya admite origen «ja» (traduccion-ja-es), pero ani-web no detecta ni descarga subtítulos japoneses (tarea en su tablero).
 <!-- notas del agente: fin -->
 
-<!-- modelos: inicio (lo mantiene el agente del tablero) -->
+<!-- modelos: inicio (se edita a mano) -->
 ## Modelos: el más barato que haga bien cada cosa
 
 - **Haiku**: buscar y leer código, resúmenes, cambios mecánicos (textos, renombrar, formato, configuración), actualizar `.board/tasks.yaml`.
