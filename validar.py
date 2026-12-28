@@ -20,6 +20,7 @@ Los resultados se guardan en resultados/cache.json (la Action lo sube al repo) y
 """
 import difflib, hashlib, json, math, os, re, subprocess, time, urllib.request
 from pathlib import Path
+from urllib.error import HTTPError
 
 AQUI = Path(__file__).resolve().parent
 PUERTAS = {
@@ -150,18 +151,35 @@ def validar(clave_tarea, cfg, modelo, proveedor, base, cache_dias=5, llamar=llam
     k = f"{clave_tarea}|{modelo}|{huella}"
     if k in cache and time.time() - cache[k]["cuando"] < cache_dias * 86400:
         return {**cache[k]["resultado"], "gastadas": {}, "de_cache": True}
+    # Contar las peticiones que realmente se intentan: un 429 en el primer lote
+    # no consume tres intentos ni constituye una medición de la calidad.
+    intentos = 0
+
+    def contar(*args):
+        nonlocal intentos
+        intentos += 1
+        return llamar(*args)
+
     try:
         if cfg["tipo"] == "texto_referencia":
             necesita = peticiones_texto(cfg, base)
             if cupo is not None and cupo.get(proveedor, 0) < necesita:
                 return {"error": f"sin cupo de {proveedor} hoy ({necesita} peticiones)", "aprobado": False,
                         "puntuacion": 0.0, "gastadas": {}, "sin_cupo": True}
-            r = evaluar_texto(cfg, modelo, proveedor, base, llamar)
-            r["gastadas"] = {proveedor: necesita}
+            if llamar is llamar_modelo and proveedor in PUERTAS and not os.environ.get(PUERTAS[proveedor][1]):
+                return {"error": f"falta {PUERTAS[proveedor][1]}", "aprobado": False,
+                        "aplazado": True, "gastadas": {}}
+            r = evaluar_texto(cfg, modelo, proveedor, base, contar)
+            r["gastadas"] = {proveedor: intentos}
         else:
             r = evaluar_comando(cfg, modelo, proveedor, base, cupo)
-    except Exception as e:  # no se cachea: puede ser un 429 pasajero
-        gastadas = {proveedor: peticiones_texto(cfg, base)} if cfg["tipo"] == "texto_referencia" else {}
+    except Exception as e:  # no se cachean los errores de transporte
+        gastadas = {proveedor: intentos} if intentos else {}
+        if isinstance(e, HTTPError) and e.code == 429:
+            # No sabemos si es cuota del día o saturación de un proveedor: no
+            # mostramos cuerpo de error, no cacheamos ni puntuamos el modelo.
+            return {"error": "HTTP 429: límite de solicitudes; pendiente de volver a probar",
+                    "aprobado": False, "aplazado": True, "gastadas": gastadas}
         return {"error": str(e)[:160], "aprobado": False, "puntuacion": 0.0, "gastadas": gastadas}
     if r.get("completo", True) and not r.get("error"):
         cache[k] = {"cuando": time.time(), "resultado": {x: v for x, v in r.items() if x != "gastadas"}}

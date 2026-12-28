@@ -241,3 +241,94 @@ class TestProyectosJson(unittest.TestCase):
             with unittest.mock.patch.dict(os.environ, env, clear=True):
                 self.assertEqual(preparar.main(["--base", d]), 0)
             self.assertEqual(list(Path(d).iterdir()), [])
+
+
+class TestDiagnostico(unittest.TestCase):
+    def test_comando_distingue_descarga_fichero_y_secretos(self):
+        cfg = {"tipo": "comando", "comando": ["node", "medir.mjs"], "requiere": "medir.mjs",
+               "env": {"URL": "HELLO_URL", "KEY": "HELLO_KEY"}}
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, {"HELLO_URL": "valor_privado"}, clear=True):
+            proyecto = Path(d) / "p"
+            no_descargado = vigia.diagnostico_comando(cfg, proyecto, "p")
+            self.assertIn("PROYECTOS_TOKEN", no_descargado)
+            self.assertIn("HELLO_KEY", no_descargado)
+            self.assertNotIn("valor_privado", no_descargado)
+            self.assertNotIn("HELLO_URL", no_descargado)
+            proyecto.mkdir()
+            self.assertIn("falta p/medir.mjs", vigia.diagnostico_comando(cfg, proyecto, "p"))
+            (proyecto / "medir.mjs").touch()
+            self.assertEqual(vigia.diagnostico_comando(cfg, proyecto, "p"), "faltan secretos: HELLO_KEY")
+            self.assertEqual(vigia.diagnostico_comando(cfg, proyecto, "p", comprobar_secretos=False), "")
+
+    def test_proveedor_sin_clave_solo_nombre_y_tarea_relevante(self):
+        tareas = [{"proveedores": ["gemini"], "validacion": {"tipo": "comando"}}]
+        with unittest.mock.patch.dict(os.environ, {"GROQ_API_KEY": "valor_privado"}, clear=True):
+            self.assertEqual(vigia.avisos_proveedores(tareas), ["⚠ falta GEMINI_API_KEY: no se puede medir con gemini"])
+            self.assertEqual(vigia.avisos_proveedores([]), [])
+
+    def test_429_no_es_nota_no_cachea_y_cuenta_intentos_reales(self):
+        from urllib.error import HTTPError
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            (base / "c.json").write_text(json.dumps([{"entrada": "a", "esperado": "a"}] * 5))
+            cfg = {"tipo": "texto_referencia", "casos": "c.json", "lote": 2}
+            llamados = []
+            def limite(*args):
+                llamados.append(1)
+                if len(llamados) == 1:
+                    raise HTTPError("https://example.invalid", 429, "dato privado", {}, None)
+                return "\n".join(l for l in args[-1].splitlines() if l[:1].isdigit())
+            with unittest.mock.patch.object(validar, "RUTA_CACHE", base / "cache.json"):
+                r = validar.validar("t", cfg, "m", "groq", d, llamar=limite, cupo={"groq": 3})
+                self.assertFalse(r["aprobado"])
+                self.assertTrue(r["aplazado"])
+                self.assertNotIn("puntuacion", r)
+                self.assertIn("HTTP 429", r["error"])
+                self.assertNotIn("dato privado", r["error"])
+                self.assertEqual(r["gastadas"], {"groq": 1})
+                self.assertFalse(validar.RUTA_CACHE.exists())
+                siguiente = validar.validar("t", cfg, "m", "groq", d, llamar=limite, cupo={"groq": 3})
+                self.assertTrue(siguiente["aprobado"])
+                self.assertEqual(siguiente["gastadas"], {"groq": 3})
+                self.assertTrue(validar.RUTA_CACHE.exists())
+
+    def test_clave_de_texto_ausente_no_gasta(self):
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, {}, clear=True):
+            base = Path(d)
+            (base / "c.json").write_text(json.dumps([{"entrada": "a", "esperado": "a"}]))
+            cfg = {"tipo": "texto_referencia", "casos": "c.json", "lote": 2}
+            with unittest.mock.patch.object(validar, "RUTA_CACHE", base / "cache.json"), \
+                 unittest.mock.patch("urllib.request.urlopen") as red:
+                r = validar.validar("t", cfg, "m", "groq", d, cupo={"groq": 1})
+                self.assertTrue(r["aplazado"])
+                self.assertEqual(r["gastadas"], {})
+                self.assertNotIn("puntuacion", r)
+                red.assert_not_called()
+
+    def test_informe_distingue_429_y_conserva_elegidos(self):
+        import contextlib, io
+        previo = {"tareas": {"traduccion-lotes": {"modelos": ["x/1", "y/2", "z/3"]}}}
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            fcat = base / "cat.json"; fcat.write_text(json.dumps(CAT))
+            eleg = base / "elegidos.json"; eleg.write_text(json.dumps(previo))
+            salida = io.StringIO()
+            aplazado = {"aprobado": False, "aplazado": True, "error": "HTTP 429: límite de solicitudes", "gastadas": {}}
+            with unittest.mock.patch.object(validar, "validar", return_value=aplazado), contextlib.redirect_stdout(salida):
+                self.assertEqual(vigia.main(["--offline", str(fcat), "--tarea", "traduccion-lotes", "--publicar", "--elegidos", str(eleg)]), 0)
+            self.assertIn("—", salida.getvalue())
+            self.assertIn("no evaluado (HTTP 429", salida.getvalue())
+            self.assertNotIn("0.000", salida.getvalue())
+            self.assertEqual(json.loads(eleg.read_text())["tareas"], previo["tareas"])
+
+    def test_traducciones_limitadas_a_los_proveedores_del_buzon(self):
+        cfg = json.loads((vigia.AQUI / "proyectos.json").read_text(encoding="utf-8"))
+        tareas = [t for t in cfg["tareas"] if t["id"] in {"traduccion-lotes", "traduccion-ja-es"}]
+        self.assertEqual(len(tareas), 2)
+        for t in tareas:
+            self.assertEqual(set(t["proveedores"]), {"openrouter", "groq"})
+            self.assertFalse(vigia.apto(m("gemma-4-31b-it", "gemini"), t))
+            self.assertTrue(vigia.apto(m("google/gemma-4-31b-it:free", "openrouter"), t))
+            self.assertEqual(t["min_publicar"], 3)
+            self.assertEqual(t["validacion"]["minimo_similitud"], 0.65)
+            self.assertEqual(t["validacion"]["max_segundos_lote"], 45)
