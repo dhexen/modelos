@@ -143,6 +143,10 @@
         "text"
       ],
       "perfil": "traduccion",
+      "proveedores": [
+        "openrouter",
+        "groq"
+      ],
       "excluir": [
         "lite",
         "gpt-oss-20b",
@@ -185,6 +189,10 @@
         "text"
       ],
       "perfil": "traduccion",
+      "proveedores": [
+        "openrouter",
+        "groq"
+      ],
       "excluir": [
         "lite",
         "gpt-oss-20b",

@@ -206,6 +206,34 @@ def elegir_validado(catalogo, tarea, base, clave, llamar=validar.llamar_modelo, 
     return [(m, r) for _, _, m, r in buenos[:3]], filas
 
 
+def diagnostico_comando(cfg, base, proyecto, comprobar_secretos=True):
+    """Diagnóstico sin valores privados: distingue descarga, fichero y credencial."""
+    avisos = []
+    if not Path(base).is_dir():
+        avisos.append(f"proyecto {proyecto} no descargado (revisar PROYECTOS_TOKEN y el paso Descargar los proyectos)")
+    elif not validar.disponible(cfg, base):
+        avisos.append(f"falta {proyecto}/{cfg.get('requiere', 'el comando')} en la rama descargada")
+    if comprobar_secretos:
+        faltan = sorted(origen for origen in (cfg.get("env") or {}).values() if not os.environ.get(origen))
+        if faltan:
+            avisos.append("faltan secretos: " + ", ".join(faltan))
+    return "; ".join(avisos)
+
+
+def avisos_proveedores(tareas):
+    """No confundir catálogo vacío con una clave no configurada; no imprime valores."""
+    claves = {"openrouter": "OPENROUTER_API_KEY", "groq": "GROQ_API_KEY", "gemini": "GEMINI_API_KEY"}
+    proveedores = set()
+    for tarea in tareas:
+        v = tarea.get("validacion") or {}
+        posibles = set(tarea.get("proveedores") or claves)
+        if v.get("tipo") == "texto_referencia":
+            posibles &= set(validar.PUERTAS)
+        proveedores.update(posibles)
+    return [f"⚠ falta {clave}: no se puede medir con {proveedor}"
+            for proveedor, clave in claves.items() if proveedor in proveedores and not os.environ.get(clave)]
+
+
 def mandar_correo(asunto, texto):
     """Gmail con contraseña de aplicación, como la vigía de hellotalk. Sin credenciales no hace nada."""
     user, clave = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
@@ -243,6 +271,7 @@ def main(argv=None):
     if a.offline:
         cat = json.loads(Path(a.offline).read_text(encoding="utf-8"))
     else:
+        avisos.extend(avisos_proveedores([t for t in cfg["tareas"] if (not a.tarea or t["id"] == a.tarea) and not t.get("delegado")]))
         cat = []
         for f in (catalogo_openrouter, catalogo_groq, catalogo_gemini):
             try:
@@ -279,14 +308,21 @@ def main(argv=None):
                 informe.append(f"- {rol} (sin probar): `{m['id']}` ({m['proveedor']}, {m['puntos']})")
             informe.append("- solo informe: la tarea no tiene prueba, así que no se publica nada")
             continue
-        if not validar.disponible(v, carpeta_validacion(v, a.base, t)):
-            falta = v.get("casos") or (f"{t['proyecto']}/{v['requiere']}" if v.get("requiere") else "el comando")
-            informe.append(f"- ⚠ no se puede probar (falta {falta}): no publico nada")
+        carpeta = carpeta_validacion(v, a.base, t)
+        if v.get("tipo") == "comando":
+            diagnostico = diagnostico_comando(v, carpeta, t["proyecto"], comprobar_secretos=not a.offline)
+        else:
+            diagnostico = "" if validar.disponible(v, carpeta) else f"falta {v.get('casos', 'la prueba')}"
+        if diagnostico:
+            informe.append(f"- ⚠ no se puede probar ({diagnostico}): no publico nada")
             continue
         top, filas = elegir_validado(cat, t, a.base, t["id"], cupo=cupo)
         for m, r in filas:
+            sin_nota = r.get("sin_cupo") or r.get("aplazado")
             if r.get("sin_cupo"):
-                estado = "· sin cupo hoy"
+                estado = "… sin cupo hoy"
+            elif r.get("aplazado"):
+                estado = f"… no evaluado ({r['error']})"
             elif not r.get("completo", True):
                 estado = f"… midiendo {r.get('progreso', '')}" + (f" ({r['error']})" if r.get("error") else "")
             else:
@@ -294,9 +330,13 @@ def main(argv=None):
             extra = f" · {r['segundos_lote']} s/lote" if "segundos_lote" in r else ""
             extra += f" · {', '.join(f'{k} {v}' for k, v in r['detalle'].items() if v)}" if isinstance(r.get("detalle"), dict) else ""
             extra += " · (guardado)" if r.get("de_cache") else ""
-            informe.append(f"  · `{m['id']}`: {r.get('puntuacion', 0):.3f}{extra} {estado}")
+            nota = "—" if sin_nota else f"{r.get('puntuacion', 0):.3f}"
+            informe.append(f"  · `{m['id']}`: {nota}{extra} {estado}")
         minimo = t.get("min_publicar", 3)
         if len(top) < minimo:
+            pendientes = sum(bool(r.get("aplazado") or r.get("sin_cupo")) for _, r in filas)
+            if pendientes:
+                informe.append(f"- {pendientes} candidatos no evaluados por acceso o cupo; no es una nota de calidad")
             informe.append(f"- ⚠ solo {len(top)} aprobados (hacen falta {minimo}): se queda la lista anterior"
                            + (f" ({', '.join(previo['modelos'])})" if previo else " (no hay ninguna)"))
             continue

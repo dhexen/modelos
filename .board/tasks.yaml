@@ -1,5 +1,5 @@
 # Tablero de modelos. Estados: pendiente, en_curso, revision, hecho.
-updated: 2026-12-12
+updated: 2026-12-28
 tasks:
   - id: T-003
     title: "Pasar los tests en cada cambio"
@@ -13,3 +13,13 @@ tasks:
     subtasks:
       - title: "Tests y sintaxis en cada pull request"
         status: pendiente
+  - id: T-004
+    title: "Distinguir bloqueos de acceso y cuota del Vigía"
+    description: "Avisar de los secretos que falten sin mostrar valores, distinguir repositorio sin descargar de adaptador inexistente y tratar 429 como medición pendiente. Contar intentos reales y limitar la traducción a OpenRouter y Groq."
+    why: "El informe daba nota cero aun cuando el proveedor no permitió medir y no aclaraba qué credenciales o scripts faltaban."
+    status: revision
+    priority: media
+    area: vigia
+    created: 2026-12-28
+    updated: 2026-12-28
+    notes: "28 tests de unidad correctos sin llamadas reales. Revisar la rama antes de fusionar. La configuración de secretos requiere al propietario; el adaptador de Grimorio aún no está en master."
