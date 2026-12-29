@@ -1,12 +1,12 @@
 {
  "traduccion-lotes|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free|e2e3f2a56de572ac": {
-  "cuando": 1797947894.1261582,
+  "cuando": 1798556901.9646165,
   "resultado": {
-   "cobertura": 1.0,
-   "exacto": 0.085,
-   "similitud": 0.866247654047879,
-   "puntuacion": 0.8662,
-   "segundos_lote": 101.9,
+   "cobertura": 0.6,
+   "exacto": 0.035,
+   "similitud": 0.5175616554353306,
+   "puntuacion": 0.5176,
+   "segundos_lote": 260.7,
    "aprobado": false
   }
  },
@@ -22,13 +22,13 @@
   }
  },
  "traduccion-ja-es|nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free|676b9406e24b7b15": {
-  "cuando": 1797948639.1111987,
+  "cuando": 1798557286.5612102,
   "resultado": {
    "cobertura": 1.0,
-   "exacto": 0.005,
-   "similitud": 0.5646617518228281,
-   "puntuacion": 0.5647,
-   "segundos_lote": 227.7,
+   "exacto": 0.01,
+   "similitud": 0.5801133878242379,
+   "puntuacion": 0.5801,
+   "segundos_lote": 123.8,
    "aprobado": false
   }
  },
