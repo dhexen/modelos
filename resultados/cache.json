@@ -11,13 +11,13 @@
   }
  },
  "traduccion-ja-es|nvidia/nemotron-3-ultra-550b-a55b:free|676b9406e24b7b15": {
-  "cuando": 1797947955.8259916,
+  "cuando": 1798639848.1890397,
   "resultado": {
    "cobertura": 1.0,
    "exacto": 0.01,
-   "similitud": 0.612652293177094,
-   "puntuacion": 0.6127,
-   "segundos_lote": 18.5,
+   "similitud": 0.6135131643760376,
+   "puntuacion": 0.6135,
+   "segundos_lote": 8.3,
    "aprobado": false
   }
  },
@@ -33,14 +33,14 @@
   }
  },
  "traduccion-lotes|nvidia/nemotron-3-ultra-550b-a55b:free|e2e3f2a56de572ac": {
-  "cuando": 1798034489.131462,
+  "cuando": 1798639817.7946162,
   "resultado": {
    "cobertura": 1.0,
-   "exacto": 0.125,
-   "similitud": 0.8815888503153133,
-   "puntuacion": 0.8816,
-   "segundos_lote": 474.2,
-   "aprobado": false
+   "exacto": 0.14,
+   "similitud": 0.8834914367952236,
+   "puntuacion": 0.8835,
+   "segundos_lote": 7.0,
+   "aprobado": true
   }
  },
  "traduccion-ja-es|meta/muse-ember-1.1:free|676b9406e24b7b15": {
